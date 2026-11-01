@@ -20,30 +20,68 @@ import { getSensorLocalDate, shiftSensorLocalDate, toSensorLocalTimestamp } from
 import { dayNightIcons } from '../config.ts'
 import { WHOReference } from '../infoModal.tsx'
 
+type LocationResult =
+  | { sensorId: number; location: Location; error: null }
+  | { sensorId: number; location: null; error: string }
+
+function getAnnotationTimeRange(chartStart: string, chartEnd: string, latestTimestamp: string) {
+  const startTime = toSensorLocalTimestamp(chartStart, '00:00:00', latestTimestamp)
+  const endDateTimestamp = Date.parse(`${chartEnd}T00:00:00Z`)
+  const endDate = Number.isFinite(endDateTimestamp)
+    ? new Date(endDateTimestamp + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+    : ''
+  const endTime = toSensorLocalTimestamp(endDate, '00:00:00', latestTimestamp)
+
+  return { startTime, endTime }
+}
+
 function SensorPage() {
   const { sensorId } = useParams<{ sensorId: string }>()
-  const [location, setLocation] = useState<Location | null>(null)
+  const [locationResult, setLocationResult] = useState<LocationResult | null>(null)
   const [measurements, setMeasurements] = useState<NoiseMeasurement[]>([])
   const [chartData, setChartData] = useState<NoiseChartData>(() => prepareNoiseChartData([]))
   const [hourlyMeasurements, setHourlyMeasurements] = useState<NoiseMeasurement[]>([])
   const [profileMeasurements, setProfileMeasurements] = useState<NoiseMeasurement[]>([])
-  const [annotations, setAnnotations] = useState<Annotation[]>([])
   const [granularity, setGranularity] = useState<NoiseGranularity>('hourly')
   const [chartStart, setChartStart] = useState('')
   const [chartEnd, setChartEnd] = useState('')
-  const [isLocationLoading, setIsLocationLoading] = useState(true)
-  const [isNoiseLoading, setIsNoiseLoading] = useState(false)
+  const [isNoiseRequestLoading, setIsNoiseRequestLoading] = useState(false)
   const [noiseDataSensorId, setNoiseDataSensorId] = useState<number | null>(null)
   const [failedNoiseSensorId, setFailedNoiseSensorId] = useState<number | null>(null)
-  const [areAnnotationsLoading, setAreAnnotationsLoading] = useState(false)
-  const [locationError, setLocationError] = useState<string | null>(null)
   const [noiseError, setNoiseError] = useState<string | null>(null)
-  const [annotationError, setAnnotationError] = useState<string | null>(null)
+  const [annotationRequestResult, setAnnotationRequestResult] = useState<{
+    key: string
+    annotations: Annotation[] | null
+    error: string | null
+  } | null>(null)
   const measurementsCache = useRef(new Map<string, NoiseMeasurement[]>())
   const annotationsCache = useRef(new Map<string, Annotation[]>())
   const parsedSensorId = Number(sensorId)
   const hasValidSensorId = Number.isInteger(parsedSensorId) && parsedSensorId > 0
+  const currentLocationResult = locationResult?.sensorId === parsedSensorId ? locationResult : null
+  const location = currentLocationResult?.location ?? null
+  const locationError = !hasValidSensorId
+    ? 'The sensor ID is invalid.'
+    : currentLocationResult?.error ?? null
+  const isLocationLoading = hasValidSensorId && currentLocationResult === null
   const hasCurrentLocation = location?.id === parsedSensorId
+  const hasValidNoiseRange = Boolean(chartStart && chartEnd && chartStart <= chartEnd)
+  const isNoiseLoading = hasValidNoiseRange && isNoiseRequestLoading
+  const annotationTimeRange = hasCurrentLocation && location && hasValidNoiseRange
+    ? getAnnotationTimeRange(chartStart, chartEnd, location.latestTimestamp)
+    : null
+  const annotationRequestKey = annotationTimeRange?.startTime && annotationTimeRange.endTime
+    ? `${parsedSensorId}:${annotationTimeRange.startTime}:${annotationTimeRange.endTime}`
+    : null
+  const currentAnnotationRequestResult = annotationRequestKey !== null &&
+    annotationRequestResult?.key === annotationRequestKey
+    ? annotationRequestResult
+    : null
+  const annotations = currentAnnotationRequestResult?.annotations ?? []
+  const areAnnotationsLoading = annotationRequestKey !== null && currentAnnotationRequestResult === null
+  const annotationError = annotationTimeRange && (!annotationTimeRange.startTime || !annotationTimeRange.endTime)
+    ? 'Unable to determine the annotation time range.'
+    : currentAnnotationRequestResult?.error ?? null
   const isInitialLoading = shouldShowInitialSensorLoading({
     isLocationLoading,
     hasValidSensorId,
@@ -53,6 +91,7 @@ function SensorPage() {
       noiseDataSensorId === parsedSensorId || failedNoiseSensorId === parsedSensorId,
   })
   const hasCurrentNoiseData = noiseDataSensorId === parsedSensorId
+  const showCurrentNoiseData = hasCurrentNoiseData && hasValidNoiseRange
 
   useEffect(() => {
     /**
@@ -62,20 +101,11 @@ function SensorPage() {
     let isCurrentRequest = true
 
     if (!hasValidSensorId) {
-      setLocation(null)
-      setLocationError('The sensor ID is invalid.')
-      setIsLocationLoading(false)
-
       return () => {
         isCurrentRequest = false
         controller.abort()
       }
     }
-
-    setLocation(null)
-    setIsLocationLoading(true)
-    setLocationError(null)
-    setFailedNoiseSensorId(null)
 
     fetchLocation(parsedSensorId, controller.signal)
       .then((loadedLocation) => {
@@ -83,21 +113,27 @@ function SensorPage() {
           return
         }
 
-        setLocation({
-          ...loadedLocation,
-          active: isLocationActive(loadedLocation.latestTimestamp),
+        setLocationResult({
+          sensorId: parsedSensorId,
+          location: {
+            ...loadedLocation,
+            active: isLocationActive(loadedLocation.latestTimestamp),
+          },
+          error: null,
         })
         setChartEnd(getSensorLocalDate(loadedLocation.latestTimestamp))
         setChartStart(shiftSensorLocalDate(loadedLocation.latestTimestamp, -7))
-        setIsLocationLoading(false)
       })
       .catch((loadError: unknown) => {
         if (!isCurrentRequest || (loadError instanceof DOMException && loadError.name === 'AbortError')) {
           return
         }
 
-        setLocationError(loadError instanceof Error ? loadError.message : 'Unable to load sensor location.')
-        setIsLocationLoading(false)
+        setLocationResult({
+          sensorId: parsedSensorId,
+          location: null,
+          error: loadError instanceof Error ? loadError.message : 'Unable to load sensor location.',
+        })
       })
 
     return () => {
@@ -112,18 +148,10 @@ function SensorPage() {
      * when the sensorId, chartStart, chartEnd, or granularity changes.
      */
     if (!hasValidSensorId || !location || location.id !== parsedSensorId) {
-      setMeasurements([])
-      setChartData(prepareNoiseChartData([]))
-      setHourlyMeasurements([])
-      setProfileMeasurements([])
-      setIsNoiseLoading(false)
       return
     }
 
-    if (!chartStart || !chartEnd || chartStart > chartEnd) {
-      setMeasurements([])
-      setChartData(prepareNoiseChartData([]))
-      setIsNoiseLoading(false)
+    if (!hasValidNoiseRange) {
       return
     }
 
@@ -146,14 +174,14 @@ function SensorPage() {
       if (isDefaultHourlyRange) {
         setProfileMeasurements(cachedMeasurements)
       }
-      setIsNoiseLoading(false)
+      setIsNoiseRequestLoading(false)
       setNoiseError(null)
       setNoiseDataSensorId(parsedSensorId)
       setFailedNoiseSensorId(null)
       return
     }
 
-    setIsNoiseLoading(true)
+    setIsNoiseRequestLoading(true)
     setFailedNoiseSensorId(null)
     setNoiseError(null)
 
@@ -176,7 +204,7 @@ function SensorPage() {
           }
           setNoiseDataSensorId(parsedSensorId)
           setFailedNoiseSensorId(null)
-          setIsNoiseLoading(false)
+          setIsNoiseRequestLoading(false)
         }
       })
       .catch((loadError: unknown) => {
@@ -186,14 +214,14 @@ function SensorPage() {
 
         setFailedNoiseSensorId(parsedSensorId)
         setNoiseError(loadError instanceof Error ? loadError.message : 'Unable to load sensor measurements.')
-        setIsNoiseLoading(false)
+        setIsNoiseRequestLoading(false)
       })
 
     return () => {
       isCurrentRequest = false
       controller.abort()
     }
-  }, [chartEnd, chartStart, granularity, hasValidSensorId, location, parsedSensorId])
+  }, [chartEnd, chartStart, granularity, hasValidNoiseRange, hasValidSensorId, location, parsedSensorId])
 
   useEffect(() => {
     /**
@@ -201,56 +229,33 @@ function SensorPage() {
      * when the sensorId, chartStart, or chartEnd changes.
      */
     if (!hasValidSensorId || !location || location.id !== parsedSensorId) {
-      setAnnotations([])
-      setAreAnnotationsLoading(false)
-      setAnnotationError(null)
       return
     }
 
-    if (!chartStart || !chartEnd || chartStart > chartEnd) {
-      setAnnotations([])
-      setAreAnnotationsLoading(false)
-      setAnnotationError(null)
+    if (!hasValidNoiseRange) {
       return
     }
 
-    const startTime = toSensorLocalTimestamp(chartStart, '00:00:00', location.latestTimestamp)
-    const endDateTimestamp = Date.parse(`${chartEnd}T00:00:00Z`)
-    const endDate = Number.isFinite(endDateTimestamp)
-      ? new Date(endDateTimestamp + 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
-      : ''
-    const endTime = toSensorLocalTimestamp(endDate, '00:00:00', location.latestTimestamp)
+    const { startTime, endTime } = getAnnotationTimeRange(chartStart, chartEnd, location.latestTimestamp)
 
     if (!startTime || !endTime) {
-      setAnnotations([])
-      setAreAnnotationsLoading(false)
-      setAnnotationError('Unable to determine the annotation time range.')
       console.error('Unable to determine the annotation time range.')
       return
     }
 
     const cacheKey = `${parsedSensorId}:${startTime}:${endTime}`
-    const cachedAnnotations = annotationsCache.current.get(cacheKey)
-
-    if (cachedAnnotations) {
-      setAnnotations(cachedAnnotations)
-      setAreAnnotationsLoading(false)
-      setAnnotationError(null)
-      return
-    }
-
     const controller = new AbortController()
     let isCurrentRequest = true
-    setAnnotations([])
-    setAreAnnotationsLoading(true)
-    setAnnotationError(null)
+    const cachedAnnotations = annotationsCache.current.get(cacheKey)
+    const annotationRequest = cachedAnnotations
+      ? Promise.resolve(cachedAnnotations)
+      : fetchSensorAnnotations(parsedSensorId, startTime, endTime, controller.signal)
 
-    fetchSensorAnnotations(parsedSensorId, startTime, endTime, controller.signal)
+    annotationRequest
       .then((loadedAnnotations) => {
         if (isCurrentRequest) {
           annotationsCache.current.set(cacheKey, loadedAnnotations)
-          setAnnotations(loadedAnnotations)
-          setAreAnnotationsLoading(false)
+          setAnnotationRequestResult({ key: cacheKey, annotations: loadedAnnotations, error: null })
         }
       })
       .catch((loadError: unknown) => {
@@ -258,16 +263,19 @@ function SensorPage() {
           return
         }
 
-        setAnnotationError(loadError instanceof Error ? loadError.message : 'Unable to load annotations.')
+        setAnnotationRequestResult({
+          key: cacheKey,
+          annotations: null,
+          error: loadError instanceof Error ? loadError.message : 'Unable to load annotations.',
+        })
         console.error('Failed to load sensor annotations.', loadError)
-        setAreAnnotationsLoading(false)
       })
 
     return () => {
       isCurrentRequest = false
       controller.abort()
     }
-  }, [chartEnd, chartStart, hasValidSensorId, location, parsedSensorId])
+  }, [chartEnd, chartStart, hasValidNoiseRange, hasValidSensorId, location, parsedSensorId])
 
   const latestHourlyMeasurement = [...hourlyMeasurements].sort((first, second) => first.timestamp.localeCompare(second.timestamp)).at(-1)
   const sensorHealth = location && latestHourlyMeasurement
@@ -367,8 +375,8 @@ function SensorPage() {
               >
                 <NoiseChart
                   active={location.active}
-                  measurements={hasCurrentNoiseData ? measurements : []}
-                  chartData={hasCurrentNoiseData ? chartData : prepareNoiseChartData([])}
+                  measurements={showCurrentNoiseData ? measurements : []}
+                  chartData={showCurrentNoiseData ? chartData : prepareNoiseChartData([])}
                   granularity={granularity}
                   isLoading={isNoiseLoading}
                   annotations={annotations}
