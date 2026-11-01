@@ -47,13 +47,10 @@ function SensorPage() {
   const isInitialLoading = shouldShowInitialSensorLoading({
     isLocationLoading,
     hasValidSensorId,
-    sensorId: parsedSensorId,
-    locationId: location?.id,
+    hasCurrentLocation,
     hasLocationError: locationError !== null,
-    noiseDataSensorId,
-    failedNoiseSensorId,
-    isNoiseLoading,
-    hasMeasurements: measurements.length > 0,
+    hasCurrentNoiseResult:
+      noiseDataSensorId === parsedSensorId || failedNoiseSensorId === parsedSensorId,
   })
   const hasCurrentNoiseData = noiseDataSensorId === parsedSensorId
 

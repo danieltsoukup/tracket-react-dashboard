@@ -13,39 +13,19 @@ export function getNoiseRequestKey(
 export function shouldShowInitialSensorLoading({
   isLocationLoading,
   hasValidSensorId,
-  sensorId,
-  locationId,
+  hasCurrentLocation,
   hasLocationError,
-  noiseDataSensorId,
-  failedNoiseSensorId,
-  isNoiseLoading,
-  hasMeasurements,
+  hasCurrentNoiseResult,
 }: {
   isLocationLoading: boolean
   hasValidSensorId: boolean
-  sensorId: number
-  locationId: number | undefined
+  hasCurrentLocation: boolean
   hasLocationError: boolean
-  noiseDataSensorId: number | null
-  failedNoiseSensorId: number | null
-  isNoiseLoading: boolean
-  hasMeasurements: boolean
+  hasCurrentNoiseResult: boolean
 }) {
-  if (isLocationLoading) {
-    return true
-  }
-
-  if (!hasValidSensorId || hasLocationError) {
-    return false
-  }
-
-  if (locationId !== sensorId) {
-    return true
-  }
-
-  if (noiseDataSensorId !== sensorId && failedNoiseSensorId !== sensorId) {
-    return true
-  }
-
-  return isNoiseLoading && !hasMeasurements
+  return isLocationLoading || (
+    hasValidSensorId &&
+    !hasLocationError &&
+    (!hasCurrentLocation || !hasCurrentNoiseResult)
+  )
 }

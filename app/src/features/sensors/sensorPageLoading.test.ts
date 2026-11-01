@@ -5,13 +5,9 @@ describe('shouldShowInitialSensorLoading', () => {
   const baseState = {
     isLocationLoading: false,
     hasValidSensorId: true,
-    sensorId: 12,
-    locationId: 12,
+    hasCurrentLocation: true,
     hasLocationError: false,
-    noiseDataSensorId: null,
-    failedNoiseSensorId: null,
-    isNoiseLoading: false,
-    hasMeasurements: false,
+    hasCurrentNoiseResult: false,
   }
 
   it('keeps loading through the gap before the initial noise effect starts', () => {
@@ -21,31 +17,18 @@ describe('shouldShowInitialSensorLoading', () => {
   it('stops loading when the current sensor noise request succeeds or fails', () => {
     expect(shouldShowInitialSensorLoading({
       ...baseState,
-      noiseDataSensorId: baseState.sensorId,
-    })).toBe(false)
-    expect(shouldShowInitialSensorLoading({
-      ...baseState,
-      failedNoiseSensorId: baseState.sensorId,
+      hasCurrentNoiseResult: true,
     })).toBe(false)
   })
 
-  it('keeps the existing page visible during refreshes with current sensor data', () => {
+  it('keeps loading while the current sensor location is unavailable', () => {
     expect(shouldShowInitialSensorLoading({
       ...baseState,
-      noiseDataSensorId: baseState.sensorId,
-      isNoiseLoading: true,
-      hasMeasurements: true,
-    })).toBe(false)
-  })
-
-  it('keeps stale location data hidden while the route sensor changes', () => {
-    expect(shouldShowInitialSensorLoading({
-      ...baseState,
-      sensorId: 13,
+      hasCurrentLocation: false,
     })).toBe(true)
   })
 
-  it('does not show the loading state for an invalid ID or location error', () => {
+  it('does not show the loading state for invalid IDs or location errors', () => {
     expect(shouldShowInitialSensorLoading({
       ...baseState,
       hasValidSensorId: false,
@@ -54,6 +37,14 @@ describe('shouldShowInitialSensorLoading', () => {
       ...baseState,
       hasLocationError: true,
     })).toBe(false)
+  })
+
+  it('keeps loading while location lookup is pending, even before validating the ID', () => {
+    expect(shouldShowInitialSensorLoading({
+      ...baseState,
+      isLocationLoading: true,
+      hasValidSensorId: false,
+    })).toBe(true)
   })
 })
 
