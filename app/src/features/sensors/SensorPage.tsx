@@ -15,6 +15,7 @@ import { NoiseChart } from './NoiseChart.tsx'
 import { prepareNoiseChartData, type NoiseChartData } from './noiseChartData.ts'
 import { SensorLocationMap } from './SensorLocationMap.tsx'
 import { SensorPanel } from './SensorPanel.tsx'
+import { getNoiseRequestKey, shouldShowInitialSensorLoading } from './sensorPageLoading.ts'
 import { getSensorLocalDate, shiftSensorLocalDate, toSensorLocalTimestamp } from '../../utils/sensorLocalTime.ts'
 import { dayNightIcons } from '../config.ts'
 import { WHOReference } from '../infoModal.tsx'
@@ -32,6 +33,8 @@ function SensorPage() {
   const [chartEnd, setChartEnd] = useState('')
   const [isLocationLoading, setIsLocationLoading] = useState(true)
   const [isNoiseLoading, setIsNoiseLoading] = useState(false)
+  const [noiseDataSensorId, setNoiseDataSensorId] = useState<number | null>(null)
+  const [failedNoiseSensorId, setFailedNoiseSensorId] = useState<number | null>(null)
   const [areAnnotationsLoading, setAreAnnotationsLoading] = useState(false)
   const [locationError, setLocationError] = useState<string | null>(null)
   const [noiseError, setNoiseError] = useState<string | null>(null)
@@ -40,7 +43,19 @@ function SensorPage() {
   const annotationsCache = useRef(new Map<string, Annotation[]>())
   const parsedSensorId = Number(sensorId)
   const hasValidSensorId = Number.isInteger(parsedSensorId) && parsedSensorId > 0
-  const isInitialLoading = isLocationLoading || (location !== null && measurements.length === 0 && isNoiseLoading)
+  const hasCurrentLocation = location?.id === parsedSensorId
+  const isInitialLoading = shouldShowInitialSensorLoading({
+    isLocationLoading,
+    hasValidSensorId,
+    sensorId: parsedSensorId,
+    locationId: location?.id,
+    hasLocationError: locationError !== null,
+    noiseDataSensorId,
+    failedNoiseSensorId,
+    isNoiseLoading,
+    hasMeasurements: measurements.length > 0,
+  })
+  const hasCurrentNoiseData = noiseDataSensorId === parsedSensorId
 
   useEffect(() => {
     /**
@@ -63,6 +78,7 @@ function SensorPage() {
     setLocation(null)
     setIsLocationLoading(true)
     setLocationError(null)
+    setFailedNoiseSensorId(null)
 
     fetchLocation(parsedSensorId, controller.signal)
       .then((loadedLocation) => {
@@ -118,7 +134,7 @@ function SensorPage() {
     let isCurrentRequest = true
     const start = toSensorLocalTimestamp(chartStart, '00:00:00', location.latestTimestamp)
     const end = toSensorLocalTimestamp(chartEnd, '23:59:00', location.latestTimestamp)
-    const cacheKey = `${parsedSensorId}:${location.latestTimestamp}:${granularity}:${start}:${end}`
+    const cacheKey = getNoiseRequestKey(parsedSensorId, location.latestTimestamp, granularity, start, end)
     const isDefaultHourlyRange = granularity === 'hourly' &&
       chartStart === shiftSensorLocalDate(location.latestTimestamp, -7) &&
       chartEnd === getSensorLocalDate(location.latestTimestamp)
@@ -135,10 +151,13 @@ function SensorPage() {
       }
       setIsNoiseLoading(false)
       setNoiseError(null)
+      setNoiseDataSensorId(parsedSensorId)
+      setFailedNoiseSensorId(null)
       return
     }
 
     setIsNoiseLoading(true)
+    setFailedNoiseSensorId(null)
     setNoiseError(null)
 
     fetchSensorNoise(parsedSensorId, {
@@ -158,6 +177,8 @@ function SensorPage() {
           if (isDefaultHourlyRange) {
             setProfileMeasurements(loadedMeasurements)
           }
+          setNoiseDataSensorId(parsedSensorId)
+          setFailedNoiseSensorId(null)
           setIsNoiseLoading(false)
         }
       })
@@ -166,6 +187,7 @@ function SensorPage() {
           return
         }
 
+        setFailedNoiseSensorId(parsedSensorId)
         setNoiseError(loadError instanceof Error ? loadError.message : 'Unable to load sensor measurements.')
         setIsNoiseLoading(false)
       })
@@ -287,11 +309,11 @@ function SensorPage() {
       <section className="sensor-page__content">
         {isInitialLoading && !locationError && <p className="sensor-page__loading" role="status">Loading sensor...</p>}
         {locationError && <p role="alert">{locationError}</p>}
-        {!isInitialLoading && !isLocationLoading && !locationError && location && (
+        {!isInitialLoading && !isLocationLoading && !locationError && hasCurrentLocation && location && (
           <>
             {noiseError && <p role="alert">{noiseError}</p>}
             <>
-              {(measurements.length > 0 || profileMeasurements.length > 0) && (
+              {hasCurrentNoiseData && (measurements.length > 0 || profileMeasurements.length > 0) && (
                 <div className="sensor-insights">
                   <SensorPanel title={`Last hour: ${sensorStatusLabel}`} icon={sensorHealth ? getLocationIcon(sensorHealth) as 'sensors' | 'sensors_off' : 'sensors_off'}>
                     <LatestNoiseReading active={location.active} measurements={hourlyMeasurements} />
@@ -348,8 +370,8 @@ function SensorPage() {
               >
                 <NoiseChart
                   active={location.active}
-                  measurements={measurements}
-                  chartData={chartData}
+                  measurements={hasCurrentNoiseData ? measurements : []}
+                  chartData={hasCurrentNoiseData ? chartData : prepareNoiseChartData([])}
                   granularity={granularity}
                   isLoading={isNoiseLoading}
                   annotations={annotations}
