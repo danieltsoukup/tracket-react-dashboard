@@ -63,8 +63,6 @@ function LocationsPage() {
     /**
      * Fetch the list of sensor locations from the API and update the component state.
      */
-    setIsLoading(true)
-    setError(null)
     const controller = new AbortController()
     let isCurrentRequest = true
 
