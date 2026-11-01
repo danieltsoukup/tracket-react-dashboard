@@ -94,6 +94,10 @@ function SensorPage() {
   }, [hasValidSensorId, parsedSensorId])
 
   useEffect(() => {
+    /**
+     * Fetch the sensor noise measurements when the component mounts or 
+     * when the sensorId, chartStart, chartEnd, or granularity changes.
+     */
     if (!hasValidSensorId || !location || location.id !== parsedSensorId) {
       setMeasurements([])
       setChartData(prepareNoiseChartData([]))
@@ -173,6 +177,10 @@ function SensorPage() {
   }, [chartEnd, chartStart, granularity, hasValidSensorId, location, parsedSensorId])
 
   useEffect(() => {
+    /**
+     * Fetch the sensor annotations when the component mounts or 
+     * when the sensorId, chartStart, or chartEnd changes.
+     */
     if (!hasValidSensorId || !location || location.id !== parsedSensorId) {
       setAnnotations([])
       setAreAnnotationsLoading(false)
