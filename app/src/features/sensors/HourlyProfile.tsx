@@ -201,12 +201,7 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
             const radius = getNoiseRadius(tick, scale)
 
             return (
-              <g key={tick} className="hourly-profile-chart__grid">
-                <circle cx={centerX} cy={centerY} r={radius} />
-                <text x={centerX + radius * 0.72} y={centerY - radius * 0.72 - 3}>
-                  {tick}
-                </text>
-              </g>
+              <circle key={tick} className="hourly-profile-chart__grid-circle" cx={centerX} cy={centerY} r={radius} />
             )
           })}
           {profile.map((point) => {
@@ -250,6 +245,17 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
               </g>
             )
           })}
+          <g className="hourly-profile-chart__grid-labels">
+            {ticks.map((tick) => {
+              const radius = getNoiseRadius(tick, scale)
+
+              return (
+                <text key={tick} x={centerX + radius * 0.72} y={centerY - radius * 0.72 - 3}>
+                  {tick}
+                </text>
+              )
+            })}
+          </g>
           {[0, 6, 12, 18].map((hour) => {
             const angle = getHourlyAngle(hour)
             const labelRadius = scale.outerRadius + 23
@@ -263,7 +269,7 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
                 textAnchor="middle"
                 dominantBaseline="central"
               >
-                {String(hour).padStart(2, '0')}
+                {`${String(hour).padStart(2, '0')}:00`}
               </text>
             )
           })}

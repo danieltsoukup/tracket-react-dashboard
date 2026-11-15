@@ -292,16 +292,24 @@ body {
   opacity: 0.75;
 }
 
-.hourly-profile-chart__grid circle {
+.hourly-profile-chart__grid-circle {
   fill: none;
   stroke: var(--color-border);
   stroke-width: 1;
 }
 
-.hourly-profile-chart__grid text {
+.hourly-profile-chart__grid-labels {
+  pointer-events: none;
+}
+
+.hourly-profile-chart__grid-labels text {
   fill: rgb(var(--rgb-muted));
   font-size: 9px;
   font-weight: 600;
+  paint-order: stroke;
+  stroke: rgb(var(--rgb-page-surface));
+  stroke-linejoin: round;
+  stroke-width: 3px;
 }
 
 .hourly-profile-chart__range {
