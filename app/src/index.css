@@ -292,24 +292,16 @@ body {
   opacity: 0.75;
 }
 
-.hourly-profile-chart__grid-circle {
-  fill: none;
+.hourly-profile-chart__grid-line {
   stroke: var(--color-border);
   stroke-width: 1;
 }
 
-.hourly-profile-chart__grid-labels {
-  pointer-events: none;
-}
-
-.hourly-profile-chart__grid-labels text {
+.hourly-profile-chart__axis-label {
   fill: rgb(var(--rgb-muted));
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 600;
-  paint-order: stroke;
-  stroke: rgb(var(--rgb-page-surface));
-  stroke-linejoin: round;
-  stroke-width: 3px;
+  pointer-events: none;
 }
 
 .hourly-profile-chart__range {
@@ -345,6 +337,10 @@ body {
   fill: rgb(var(--rgb-muted));
   font-size: 10px;
   font-weight: 700;
+}
+
+.hourly-profile-chart__hover-guide {
+  pointer-events: none;
 }
 
 .hourly-profile__empty {
