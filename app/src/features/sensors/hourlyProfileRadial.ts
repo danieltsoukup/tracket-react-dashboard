@@ -10,7 +10,7 @@ export type HourlyRadialScale = {
 export function createHourlyRadialScale(
   profile: HourlyProfilePoint[],
   innerRadius = 38,
-  outerRadius = 106,
+  outerRadius = 118,
 ): HourlyRadialScale {
   const values = profile
     .flatMap((point) => [point.min, point.max, point.mean])

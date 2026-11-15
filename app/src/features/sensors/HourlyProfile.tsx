@@ -16,7 +16,7 @@ import {
   LOCATION_HEALTH_HOURS,
 } from '../locations/locations.config.ts'
 import type { LocationHealth } from '../locations/locations.config.ts'
-import { getSensorLocalDate } from '../../utils/sensorLocalTime.ts'
+import { formatProfileDateRange } from './hourlyProfileDate.ts'
 
 type HourlyProfileTooltip = {
   left: number
@@ -36,59 +36,14 @@ type HourlyProfileProps = {
 }
 
 const viewWidth = 360
-const viewHeight = 330
+const viewHeight = 300
 const centerX = viewWidth / 2
-const centerY = 145
+const centerY = 150
 const radialBandWidth = 4
 const hourBandWidth = (Math.PI * 2) / 24
 const barAngleWidth = hourBandWidth * 0.62
 const nightHours = Array.from({ length: 24 }, (_, hour) => hour)
   .filter((hour) => hour < LOCATION_HEALTH_HOURS.daytimeStart || hour >= LOCATION_HEALTH_HOURS.daytimeEnd)
-
-const profileDateFormatter = new Intl.DateTimeFormat(undefined, {
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-})
-
-const profileYearFormatter = new Intl.DateTimeFormat(undefined, {
-  year: 'numeric',
-  timeZone: 'UTC',
-})
-
-function formatProfileDateRange(measurements: NoiseMeasurement[]) {
-  const dates = measurements
-    .map((measurement) => getSensorLocalDate(measurement.timestamp))
-    .filter(Boolean)
-    .sort()
-  const startDate = dates[0]
-  const endDate = dates.at(-1)
-
-  if (!startDate || !endDate) {
-    return ''
-  }
-
-  const start = new Date(`${startDate}T00:00:00Z`)
-  const end = new Date(`${endDate}T00:00:00Z`)
-  const startLabel = profileDateFormatter.format(start)
-  const endLabel = profileDateFormatter.format(end)
-  const startYear = profileYearFormatter.format(start)
-  const endYear = profileYearFormatter.format(end)
-
-  if (startDate === endDate) {
-    return `${startLabel}, ${startYear}`
-  }
-
-  if (start.getUTCFullYear() !== end.getUTCFullYear()) {
-    return `${startLabel}, ${startYear}-${endLabel}, ${endYear}`
-  }
-
-  if (start.getUTCMonth() !== end.getUTCMonth()) {
-    return `${startLabel}-${endLabel}, ${endYear}`
-  }
-
-  return `${startLabel}-${end.getUTCDate()}, ${endYear}`
-}
 
 export function HourlyProfile({ measurements }: HourlyProfileProps) {
   const chartRef = useRef<HTMLDivElement | null>(null)
@@ -174,6 +129,7 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
         <svg
           className="hourly-profile-chart__svg"
           viewBox={`0 0 ${viewWidth} ${viewHeight}`}
+          preserveAspectRatio="xMidYMid meet"
           role="group"
           aria-label="Average noise by hour of day"
         >
@@ -258,7 +214,7 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
           </g>
           {[0, 6, 12, 18].map((hour) => {
             const angle = getHourlyAngle(hour)
-            const labelRadius = scale.outerRadius + 23
+            const labelRadius = scale.outerRadius + 17
 
             return (
               <text
@@ -273,9 +229,6 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
               </text>
             )
           })}
-          <text className="hourly-profile-chart__date" x={centerX} y={viewHeight - 10} textAnchor="middle">
-            {profileDateRange}
-          </text>
         </svg>
       </div>
       {tooltip && (

@@ -11,6 +11,7 @@ import { fetchSensorNoise, type NoiseGranularity, type NoiseMeasurement } from '
 import { fetchSensorAnnotations, type Annotation } from './annotations.api.ts'
 import { LatestNoiseReading } from './LatestNoiseReading.tsx'
 import { HourlyProfile } from './HourlyProfile.tsx'
+import { formatProfileDateRange } from './hourlyProfileDate.ts'
 import { NoiseChart } from './NoiseChart.tsx'
 import { prepareNoiseChartData, type NoiseChartData } from './noiseChartData.ts'
 import { SensorLocationMap } from './SensorLocationMap.tsx'
@@ -288,6 +289,7 @@ function SensorPage() {
       : sensorHealth === 'active'
         ? 'Moderate'
         : 'Unknown'
+  const profileDateRange = formatProfileDateRange(profileMeasurements)
 
   return (
     <main className="sensor-page">
@@ -324,7 +326,7 @@ function SensorPage() {
                     <LatestNoiseReading active={location.active} measurements={hourlyMeasurements} />
                   </SensorPanel>
                   <SensorPanel
-                    title="Daily noise profile"
+                    title={profileDateRange ? `Daily profile: ${profileDateRange}` : 'Daily profile'}
                     icon="show_chart"
                     infoContent={(
                       <>

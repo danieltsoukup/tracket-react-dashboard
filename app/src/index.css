@@ -340,12 +340,6 @@ body {
   font-weight: 700;
 }
 
-.hourly-profile-chart__date {
-  fill: rgb(var(--rgb-muted));
-  font-size: 10px;
-  font-weight: 600;
-}
-
 .hourly-profile__empty {
   display: grid;
   min-height: 285px;
