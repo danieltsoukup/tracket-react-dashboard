@@ -274,11 +274,68 @@ body {
 }
 
 .hourly-profile-chart {
-  overflow: hidden;
+  position: relative;
   width: 100%;
   height: 285px;
   background: rgb(var(--rgb-page-surface));
   border-radius: 25px;
+}
+
+.hourly-profile-chart__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hourly-profile-chart__night-zone {
+  fill: #E9ECEA;
+  opacity: 0.75;
+}
+
+.hourly-profile-chart__grid circle {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.hourly-profile-chart__grid text {
+  fill: rgb(var(--rgb-muted));
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.hourly-profile-chart__range {
+  cursor: pointer;
+  stroke: rgb(var(--rgb-page-surface));
+  stroke-width: 1;
+  transition: filter 120ms ease;
+}
+
+.hourly-profile-chart__range:hover,
+.hourly-profile-chart__range:focus-visible {
+  filter: brightness(0.94);
+  outline: none;
+}
+
+.hourly-profile-chart__range:focus-visible {
+  stroke: rgb(var(--rgb-text));
+  stroke-width: 2;
+}
+
+.hourly-profile-chart__mean {
+  pointer-events: none;
+}
+
+.hourly-profile-chart__hour-label {
+  fill: rgb(var(--rgb-muted));
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.hourly-profile-chart__date {
+  fill: rgb(var(--rgb-muted));
+  font-size: 10px;
+  font-weight: 600;
 }
 
 .hourly-profile__empty {

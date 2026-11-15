@@ -342,7 +342,7 @@ function SensorPage() {
                       </>
                     )}
                   >
-                    <HourlyProfile active={location.active} measurements={profileMeasurements} />
+                    <HourlyProfile measurements={profileMeasurements} />
                   </SensorPanel>
                   <SensorPanel title={location.label} icon="location_on">
                     <SensorLocationMap location={location} />
