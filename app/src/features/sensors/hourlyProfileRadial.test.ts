@@ -49,11 +49,15 @@ describe('hourly profile radial geometry', () => {
       meanRadius: 70,
       innerRadius: 64,
       outerRadius: 76,
+      markerInnerRadius: 68.5,
+      markerOuterRadius: 71.5,
     })
     expect(getMeanFadeRadii(30, 0, scale)).toEqual({
       meanRadius: 40,
       innerRadius: 40,
-      outerRadius: 41,
+      outerRadius: 44,
+      markerInnerRadius: 40,
+      markerOuterRadius: 43,
     })
   })
 

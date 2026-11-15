@@ -332,6 +332,13 @@ body {
 
 .hourly-profile-chart__mean {
   pointer-events: none;
+  stroke: rgb(var(--rgb-page-surface));
+  stroke-width: 1;
+}
+
+.hourly-profile-chart__range:focus-visible + .hourly-profile-chart__mean {
+  stroke: rgb(var(--rgb-text));
+  stroke-width: 2;
 }
 
 .hourly-profile-chart__hour-label {

@@ -7,6 +7,9 @@ export type HourlyRadialScale = {
   outerRadius: number
 }
 
+const minimumMeanMarkerLength = 3
+const meanFadePadding = 1
+
 export function createHourlyRadialScale(
   profile: HourlyProfilePoint[],
   innerRadius = 38,
@@ -41,15 +44,35 @@ export function getMeanFadeRadii(
   mean: number,
   variance: number,
   scale: HourlyRadialScale,
-): { meanRadius: number; innerRadius: number; outerRadius: number } {
+): {
+  meanRadius: number
+  innerRadius: number
+  outerRadius: number
+  markerInnerRadius: number
+  markerOuterRadius: number
+} {
   const meanRadius = getNoiseRadius(mean, scale)
   const radiusPerDb = (scale.outerRadius - scale.innerRadius) / (scale.maxValue - scale.minValue)
-  const halfWidth = Math.max(1, Math.sqrt(Math.max(0, variance)) * radiusPerDb)
+  const markerLength = Math.min(minimumMeanMarkerLength, scale.outerRadius - scale.innerRadius)
+  const markerInnerRadius = Math.min(
+    Math.max(meanRadius - markerLength / 2, scale.innerRadius),
+    scale.outerRadius - markerLength,
+  )
+  const markerOuterRadius = markerInnerRadius + markerLength
+  const varianceHalfWidth = Math.sqrt(Math.max(0, variance)) * radiusPerDb
 
   return {
     meanRadius,
-    innerRadius: Math.max(scale.innerRadius, meanRadius - halfWidth),
-    outerRadius: Math.min(scale.outerRadius, meanRadius + halfWidth),
+    innerRadius: Math.max(
+      scale.innerRadius,
+      Math.min(meanRadius - varianceHalfWidth, markerInnerRadius - meanFadePadding),
+    ),
+    outerRadius: Math.min(
+      scale.outerRadius,
+      Math.max(meanRadius + varianceHalfWidth, markerOuterRadius + meanFadePadding),
+    ),
+    markerInnerRadius,
+    markerOuterRadius,
   }
 }
 

@@ -145,23 +145,23 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
                 return null
               }
 
-              const angle = getHourlyAngle(point.hour)
-              const { innerRadius, outerRadius } = getMeanFadeRadii(point.mean, point.meanVariance, scale)
+              const { innerRadius, outerRadius, markerInnerRadius, markerOuterRadius } =
+                getMeanFadeRadii(point.mean, point.meanVariance, scale)
 
               return (
-                <linearGradient
+                <radialGradient
                   key={point.hour}
                   id={`hourly-profile-mean-${point.hour}`}
                   gradientUnits="userSpaceOnUse"
-                  x1={centerX + innerRadius * Math.cos(angle)}
-                  y1={centerY + innerRadius * Math.sin(angle)}
-                  x2={centerX + outerRadius * Math.cos(angle)}
-                  y2={centerY + outerRadius * Math.sin(angle)}
+                  cx={centerX}
+                  cy={centerY}
+                  r={scale.outerRadius}
                 >
-                  <stop offset="0%" stopColor={chartColors.fill} />
-                  <stop offset="50%" stopColor={chartColors.mean} />
-                  <stop offset="100%" stopColor={chartColors.fill} />
-                </linearGradient>
+                  <stop offset={`${(innerRadius / scale.outerRadius) * 100}%`} stopColor={chartColors.fill} />
+                  <stop offset={`${(markerInnerRadius / scale.outerRadius) * 100}%`} stopColor={chartColors.mean} />
+                  <stop offset={`${(markerOuterRadius / scale.outerRadius) * 100}%`} stopColor={chartColors.mean} />
+                  <stop offset={`${(outerRadius / scale.outerRadius) * 100}%`} stopColor={chartColors.fill} />
+                </radialGradient>
               )
             })}
           </defs>
