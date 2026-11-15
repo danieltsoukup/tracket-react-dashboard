@@ -37,6 +37,22 @@ export function getNoiseRadius(value: number, scale: HourlyRadialScale): number 
   return scale.innerRadius + clampedRatio * (scale.outerRadius - scale.innerRadius)
 }
 
+export function getMeanFadeRadii(
+  mean: number,
+  variance: number,
+  scale: HourlyRadialScale,
+): { meanRadius: number; innerRadius: number; outerRadius: number } {
+  const meanRadius = getNoiseRadius(mean, scale)
+  const radiusPerDb = (scale.outerRadius - scale.innerRadius) / (scale.maxValue - scale.minValue)
+  const halfWidth = Math.max(1, Math.sqrt(Math.max(0, variance)) * radiusPerDb)
+
+  return {
+    meanRadius,
+    innerRadius: Math.max(scale.innerRadius, meanRadius - halfWidth),
+    outerRadius: Math.min(scale.outerRadius, meanRadius + halfWidth),
+  }
+}
+
 export function getRadialSectorPath(
   centerX: number,
   centerY: number,

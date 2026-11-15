@@ -5,6 +5,7 @@ import { prepareHourlyProfileData } from './hourlyProfileData.ts'
 import {
   createHourlyRadialScale,
   getHourlyAngle,
+  getMeanFadeRadii,
   getNoiseRadius,
   getRadialSectorPath,
 } from './hourlyProfileRadial.ts'
@@ -39,7 +40,6 @@ const viewWidth = 360
 const viewHeight = 300
 const centerX = viewWidth / 2
 const centerY = 150
-const radialBandWidth = 4
 const hourBandWidth = (Math.PI * 2) / 24
 const barAngleWidth = hourBandWidth * 0.62
 const nightHours = Array.from({ length: 24 }, (_, hour) => hour)
@@ -139,6 +139,32 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
           aria-label="Average noise by hour of day"
         >
           <title>{`Average noise by hour of day${profileDateRange ? `, ${profileDateRange}` : ''}`}</title>
+          <defs>
+            {profile.map((point) => {
+              if (point.count === 0 || point.mean === null || point.meanVariance === null) {
+                return null
+              }
+
+              const angle = getHourlyAngle(point.hour)
+              const { innerRadius, outerRadius } = getMeanFadeRadii(point.mean, point.meanVariance, scale)
+
+              return (
+                <linearGradient
+                  key={point.hour}
+                  id={`hourly-profile-mean-${point.hour}`}
+                  gradientUnits="userSpaceOnUse"
+                  x1={centerX + innerRadius * Math.cos(angle)}
+                  y1={centerY + innerRadius * Math.sin(angle)}
+                  x2={centerX + outerRadius * Math.cos(angle)}
+                  y2={centerY + outerRadius * Math.sin(angle)}
+                >
+                  <stop offset="0%" stopColor={chartColors.fill} />
+                  <stop offset="50%" stopColor={chartColors.mean} />
+                  <stop offset="100%" stopColor={chartColors.fill} />
+                </linearGradient>
+              )
+            })}
+          </defs>
           {nightHours.map((hour) => {
             const angle = getHourlyAngle(hour)
             const startAngle = angle - hourBandWidth / 2
@@ -166,7 +192,13 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
             )
           })}
           {profile.map((point) => {
-            if (point.count === 0 || point.min === null || point.max === null || point.mean === null) {
+            if (
+              point.count === 0 ||
+              point.min === null ||
+              point.max === null ||
+              point.mean === null ||
+              point.meanVariance === null
+            ) {
               return null
             }
 
@@ -175,10 +207,7 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
             const endAngle = angle + barAngleWidth / 2
             const minRadius = getNoiseRadius(point.min, scale)
             const maxRadius = getNoiseRadius(point.max, scale)
-            const meanRadius = getNoiseRadius(point.mean, scale)
-            const halfBand = radialBandWidth / 2
-            const meanInnerRadius = Math.max(scale.innerRadius - 8, meanRadius - halfBand)
-            const meanOuterRadius = Math.min(scale.outerRadius + 8, meanRadius + halfBand)
+            const meanFadeRadii = getMeanFadeRadii(point.mean, point.meanVariance, scale)
             const hourLabel = `${String(point.hour).padStart(2, '0')}:00`
             const accessibleLabel = `${hourLabel}, minimum ${point.min.toFixed(1)} dB, mean ${point.mean.toFixed(1)} dB, maximum ${point.max.toFixed(1)} dB`
 
@@ -202,8 +231,15 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
                 />
                 <path
                   className="hourly-profile-chart__mean"
-                  d={getRadialSectorPath(centerX, centerY, meanInnerRadius, meanOuterRadius, startAngle, endAngle)}
-                  fill={chartColors.mean}
+                  d={getRadialSectorPath(
+                    centerX,
+                    centerY,
+                    meanFadeRadii.innerRadius,
+                    meanFadeRadii.outerRadius,
+                    startAngle,
+                    endAngle,
+                  )}
+                  fill={`url(#hourly-profile-mean-${point.hour})`}
                   pointerEvents="none"
                 />
               </g>

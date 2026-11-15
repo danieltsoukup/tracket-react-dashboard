@@ -3,6 +3,7 @@ import { prepareHourlyProfileData } from './hourlyProfileData.ts'
 import {
   createHourlyRadialScale,
   getHourlyAngle,
+  getMeanFadeRadii,
   getNoiseRadius,
   getRadialSectorPath,
 } from './hourlyProfileRadial.ts'
@@ -36,6 +37,24 @@ describe('hourly profile radial geometry', () => {
 
     expect(scale.maxValue).toBeGreaterThan(scale.minValue)
     expect(getNoiseRadius(25, scale)).toBe(scale.innerRadius)
+  })
+
+  it('scales the mean fade by the standard deviation and keeps zero variance visible', () => {
+    const profile = prepareHourlyProfileData([
+      { timestamp: '2026-10-10T02:15:00Z', min: 30, max: 50, mean: 40 },
+    ])
+    const scale = createHourlyRadialScale(profile, 40, 100)
+
+    expect(getMeanFadeRadii(40, 4, scale)).toEqual({
+      meanRadius: 70,
+      innerRadius: 64,
+      outerRadius: 76,
+    })
+    expect(getMeanFadeRadii(30, 0, scale)).toEqual({
+      meanRadius: 40,
+      innerRadius: 40,
+      outerRadius: 41,
+    })
   })
 
   it('creates a closed annular sector path', () => {

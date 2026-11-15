@@ -13,9 +13,9 @@ describe('prepareHourlyProfileData', () => {
     const profile = prepareHourlyProfileData(measurements)
 
     expect(profile).toHaveLength(24)
-    expect(profile[2]).toEqual({ hour: 2, min: 22, max: 42, mean: 32, count: 2 })
-    expect(profile[14]).toEqual({ hour: 14, min: 10, max: 30, mean: 20, count: 1 })
-    expect(profile[0]).toEqual({ hour: 0, min: null, max: null, mean: null, count: 0 })
+    expect(profile[2]).toEqual({ hour: 2, min: 22, max: 42, mean: 32, meanVariance: 4, count: 2 })
+    expect(profile[14]).toEqual({ hour: 14, min: 10, max: 30, mean: 20, meanVariance: 0, count: 1 })
+    expect(profile[0]).toEqual({ hour: 0, min: null, max: null, mean: null, meanVariance: null, count: 0 })
   })
 
   it('returns empty hours when there are no measurements', () => {
