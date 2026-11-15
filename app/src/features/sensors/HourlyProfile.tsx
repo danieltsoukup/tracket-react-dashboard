@@ -49,6 +49,7 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
   const chartRef = useRef<HTMLDivElement | null>(null)
   const tooltipRef = useRef<HTMLDivElement | null>(null)
   const [tooltip, setTooltip] = useState<HourlyProfileTooltip | null>(null)
+  const [guideHour, setGuideHour] = useState<number | null>(null)
   const profile = useMemo(() => prepareHourlyProfileData(measurements), [measurements])
   const hasProfileData = profile.some((point) => point.count > 0)
   const profileDateRange = formatProfileDateRange(measurements)
@@ -80,6 +81,7 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
     const left = Math.max(8, Math.min(preferredLeft, bounds.width - tooltipWidth - 8))
     const localHour = `2000-01-01T${String(point.hour).padStart(2, '0')}:00:00Z`
 
+    setGuideHour(point.hour)
     setTooltip({
       left,
       top: pointY - 12,
@@ -124,7 +126,10 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
       <div
         ref={chartRef}
         className="hourly-profile-chart"
-        onPointerLeave={() => setTooltip(null)}
+        onPointerLeave={() => {
+          setTooltip(null)
+          setGuideHour(null)
+        }}
       >
         <svg
           className="hourly-profile-chart__svg"
@@ -188,7 +193,10 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
                   aria-label={accessibleLabel}
                   onPointerEnter={(event) => handleBarPointerEnter(point.hour, event)}
                   onFocus={() => showFocusedHourTooltip(point.hour)}
-                  onBlur={() => setTooltip(null)}
+                  onBlur={() => {
+                    setTooltip(null)
+                    setGuideHour(null)
+                  }}
                   onClick={(event) => showHourTooltip(point.hour, event.clientX, event.clientY)}
                   onKeyDown={(event) => handleBarKeyDown(point.hour, event)}
                 />
@@ -201,17 +209,41 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
               </g>
             )
           })}
-          <g className="hourly-profile-chart__grid-labels">
-            {ticks.map((tick) => {
-              const radius = getNoiseRadius(tick, scale)
+          {guideHour !== null && (
+            <g className="hourly-profile-chart__hover-guide">
+              <line
+                x1={centerX}
+                y1={centerY}
+                x2={centerX + (scale.outerRadius + 8) * Math.cos(getHourlyAngle(guideHour))}
+                y2={centerY + (scale.outerRadius + 8) * Math.sin(getHourlyAngle(guideHour))}
+                stroke={chartColors.spike}
+                strokeDasharray="3 4"
+                strokeWidth="1"
+                pointerEvents="none"
+              />
+              <g className="hourly-profile-chart__grid-labels">
+                {ticks.map((tick) => {
+                  const radius = getNoiseRadius(tick, scale)
+                  const angle = getHourlyAngle(guideHour)
+                  const labelOffset = 6
+                  const x = centerX + radius * Math.cos(angle) - labelOffset * Math.sin(angle)
+                  const y = centerY + radius * Math.sin(angle) + labelOffset * Math.cos(angle)
 
-              return (
-                <text key={tick} x={centerX + radius * 0.72} y={centerY - radius * 0.72 - 3}>
-                  {tick}
-                </text>
-              )
-            })}
-          </g>
+                  return (
+                    <text
+                      key={tick}
+                      x={x}
+                      y={y}
+                      textAnchor={Math.cos(angle) >= 0 ? 'start' : 'end'}
+                      dominantBaseline="central"
+                    >
+                      {tick}
+                    </text>
+                  )
+                })}
+              </g>
+            </g>
+          )}
           {[0, 6, 12, 18].map((hour) => {
             const angle = getHourlyAngle(hour)
             const labelRadius = scale.outerRadius + 17
