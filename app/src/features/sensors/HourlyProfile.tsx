@@ -17,7 +17,6 @@ import {
   LOCATION_HEALTH_HOURS,
 } from '../locations/locations.config.ts'
 import type { LocationHealth } from '../locations/locations.config.ts'
-import { formatProfileDateRange } from './hourlyProfileDate.ts'
 
 type HourlyProfileTooltip = {
   left: number
@@ -52,7 +51,6 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
   const [guideHour, setGuideHour] = useState<number | null>(null)
   const profile = useMemo(() => prepareHourlyProfileData(measurements), [measurements])
   const hasProfileData = profile.some((point) => point.count > 0)
-  const profileDateRange = formatProfileDateRange(measurements)
   const scale = useMemo(() => createHourlyRadialScale(profile), [profile])
   const ticks = useMemo(() => {
     const firstTick = Math.ceil(scale.minValue / 10) * 10
@@ -138,7 +136,6 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
           role="group"
           aria-label="Average noise by hour of day"
         >
-          <title>{`Average noise by hour of day${profileDateRange ? `, ${profileDateRange}` : ''}`}</title>
           <defs>
             {profile.map((point) => {
               if (point.count === 0 || point.mean === null || point.meanVariance === null) {

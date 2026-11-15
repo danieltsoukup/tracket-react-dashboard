@@ -45,6 +45,7 @@ export function prepareHourlyProfileData(measurements: NoiseMeasurement[]): Hour
     totals.min += measurement.min
     totals.max += measurement.max
     const count = totals.count + 1
+    /* Welford's algo for online variance calc */
     const meanDelta = measurement.mean - totals.mean
     totals.mean += meanDelta / count
     totals.meanSquaredDeviation += meanDelta * (measurement.mean - totals.mean)
