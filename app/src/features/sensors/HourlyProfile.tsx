@@ -84,6 +84,10 @@ export function HourlyProfile({ active, measurements }: HourlyProfileProps) {
   const profileDateRange = formatProfileDateRange(measurements)
 
   useEffect(() => {
+    /**
+     * Render the hourly profile chart using Plotly when the component mounts or 
+     * when the active state, profile data, or profile date range changes.
+     */
     const chart = chartRef.current
 
     if (!chart || !hasProfileData) {
@@ -291,7 +295,7 @@ export function HourlyProfile({ active, measurements }: HourlyProfileProps) {
         setTooltip(null)
         void Plotly.purge(chart)
       }
-  }, [active, hasProfileData, profile])
+  }, [active, hasProfileData, profile, profileDateRange])
 
   if (!hasProfileData) {
     return <p className="hourly-profile__empty">No hourly profile data available.</p>

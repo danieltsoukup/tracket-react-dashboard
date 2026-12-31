@@ -1,11 +1,10 @@
-name: Checks and Preview Deployment
+name: Checks & Preview Deployment
 
 on:
   push:
     ignore:
       - main
       
-
 permissions:
   actions: read
   contents: read
@@ -18,7 +17,7 @@ jobs:
   lint-unit-test:
     uses: ./.github/workflows/lint_unit_test.yaml
 
-  deploy-production:
+  deploy-preview:
     needs:
       - codeql
       - lint-unit-test
