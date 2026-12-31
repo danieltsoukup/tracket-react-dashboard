@@ -279,15 +279,9 @@ body {
 .hourly-profile__controls {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   min-height: 30px;
   gap: 8px;
-}
-
-.hourly-profile__controls-label {
-  color: rgb(var(--rgb-muted));
-  font-size: 0.75rem;
-  font-weight: 700;
 }
 
 .hourly-profile__controls .noise-chart-toggle {

@@ -226,7 +226,6 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
   return (
     <div className="hourly-profile">
       <div className="hourly-profile__controls">
-        <span className="hourly-profile__controls-label">Show</span>
         <div className="noise-chart-toggle" role="group" aria-label="Hourly profile value">
           {metricOptions.map((option) => (
             <button
@@ -287,9 +286,9 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
             <span className="material-symbols-outlined" aria-hidden="true">{tooltip.timeOfDayIcon}</span>
           </div>
           {([
-            ['Max', tooltip.max, tooltip.maxHealth],
+            ['High', tooltip.max, tooltip.maxHealth],
             ['Mean', tooltip.mean, tooltip.meanHealth],
-            ['Min', tooltip.min, tooltip.minHealth],
+            ['Low', tooltip.min, tooltip.minHealth],
           ] as const).map(([label, value, health]) => (
             <div className="noise-chart-tooltip__value" key={label}>
               <span className="noise-chart-tooltip__label">{label}</span>

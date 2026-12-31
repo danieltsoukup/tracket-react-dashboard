@@ -21,7 +21,7 @@ export const hourlyProfileMetricLabels: Record<HourlyProfileMetric, string> = {
 }
 
 export const hourlyProfileMetricButtonLabels: Record<HourlyProfileMetric, string> = {
-  mean: 'Mean',
+  mean: 'Avg',
   min: 'Min',
   max: 'Max',
 }

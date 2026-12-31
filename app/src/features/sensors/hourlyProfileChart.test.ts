@@ -71,6 +71,12 @@ describe('hourly profile Plotly chart', () => {
     expect(maximumMean).toMatchObject({ y: [50] })
     expect(maximumPlot.data.find((trace) => trace.name === '5th to 95th percentile'))
       .toMatchObject({ y: [41, 59, null] })
+    expect(minimumPlot.layout.yaxis).toMatchObject({
+      title: { text: 'Min Noise (dB)' },
+    })
+    expect(maximumPlot.layout.yaxis).toMatchObject({
+      title: { text: 'Max Noise (dB)' },
+    })
   })
 
   it('uses the noise-history axis font, units, and matching horizontal margins', () => {
@@ -81,10 +87,12 @@ describe('hourly profile Plotly chart', () => {
       tickvals: [0.5, 6.5, 12.5, 18.5],
       ticktext: ['00:00', '06:00', '12:00', '18:00'],
       tickfont: { size: 12 },
+      ticklabelstandoff: 8,
     })
     expect(plot.layout.yaxis).toMatchObject({
-      title: { text: 'Noise (dB)', font: { size: 12 } },
+      title: { text: 'Avg Noise (dB)', font: { size: 12 } },
       tickfont: { size: 12 },
+      ticklabelstandoff: 8,
     })
     expect(plot.layout.shapes).toHaveLength(3)
   })

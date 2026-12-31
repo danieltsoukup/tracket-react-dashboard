@@ -3,6 +3,7 @@ import { chartColors, chartFont } from '../config.ts'
 import { LOCATION_HEALTH_HOURS } from '../locations/locations.config.ts'
 import {
   getHourlyProfileValues,
+  hourlyProfileMetricButtonLabels,
   summarizeHourlyValues,
 } from './hourlyProfileData.ts'
 import type {
@@ -135,16 +136,18 @@ export function createHourlyProfilePlot(
       tickvals: [0.5, 6.5, 12.5, 18.5],
       ticktext: ['00:00', '06:00', '12:00', '18:00'],
       tickfont: chartFont,
+      ticklabelstandoff: 8,
       showgrid: false,
       zeroline: false,
       fixedrange: true,
     },
     yaxis: {
-      title: { text: 'Noise (dB)', font: chartFont },
+      title: { text: `${hourlyProfileMetricButtonLabels[metric]} Noise (dB)`, font: chartFont },
       range: [minValue, maxValue],
       tick0: Math.ceil(minValue / 10) * 10,
       dtick: 10,
       tickfont: chartFont,
+      ticklabelstandoff: 8,
       gridcolor: chartColors.grid,
       zeroline: false,
       fixedrange: true,
