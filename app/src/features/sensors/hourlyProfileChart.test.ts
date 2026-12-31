@@ -34,11 +34,13 @@ describe('hourly profile Plotly chart', () => {
       y: [20],
       base: [30],
       customdata: [8],
+      marker: { cornerradius: '50%' },
     })
     expect(meanTrace).toMatchObject({
       x: [8.5],
       y: [40],
       customdata: [8],
+      marker: { symbol: 'circle' },
       error_y: { array: [2] },
     })
   })

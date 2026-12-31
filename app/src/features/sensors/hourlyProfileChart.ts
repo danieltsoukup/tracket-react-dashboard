@@ -33,7 +33,7 @@ export function createHourlyProfilePlot(profile: HourlyProfilePoint[]): HourlyPr
       base: points.map((point) => point.min!),
       width: 0.62,
       customdata: points.map((point) => point.hour),
-      marker: { color: chartColors.fill },
+      marker: { color: chartColors.fill, cornerradius: '50%' },
       hoverinfo: 'none',
       showlegend: false,
     },
@@ -44,7 +44,7 @@ export function createHourlyProfilePlot(profile: HourlyProfilePoint[]): HourlyPr
       x: hours,
       y: points.map((point) => point.mean!),
       customdata: points.map((point) => point.hour),
-      marker: { color: chartColors.mean, size: 6, symbol: 'line-ns' },
+      marker: { color: chartColors.mean, size: 6, symbol: 'circle' },
       error_y: {
         type: 'data',
         array: points.map((point) => Math.sqrt(point.meanVariance!)),
