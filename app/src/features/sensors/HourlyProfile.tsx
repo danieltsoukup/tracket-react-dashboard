@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type Plotly from 'plotly.js-dist'
+import Plotly from 'plotly.js-dist'
 import type { NoiseMeasurement } from './sensors.api.ts'
 import {
   getHourlyProfileValues,
@@ -16,10 +16,7 @@ import {
 import { dayNightIcons } from '../config.ts'
 import { getTimeOfDayIcon } from './chartTooltip.ts'
 import type { TimeOfDayIcon } from './chartTooltip.ts'
-import {
-  getReadingHealth,
-  LOCATION_HEALTH_HOURS,
-} from '../locations/locations.config.ts'
+import { getReadingHealth } from '../locations/locations.config.ts'
 import type { LocationHealth } from '../locations/locations.config.ts'
 
 type HourlyProfileTooltip = {
@@ -44,7 +41,7 @@ const metricOptions: HourlyProfileMetric[] = ['mean', 'min', 'max']
 export function HourlyProfile({ measurements }: HourlyProfileProps) {
   const chartRef = useRef<HTMLDivElement | null>(null)
   const tooltipRef = useRef<HTMLDivElement | null>(null)
-  const plotReadyRef = useRef(false)
+  const plotElementRef = useRef<Plotly.PlotlyHTMLElement | null>(null)
   const plotGenerationRef = useRef(0)
   const [tooltip, setTooltip] = useState<HourlyProfileTooltip | null>(null)
   const [metric, setMetric] = useState<HourlyProfileMetric>('mean')
@@ -93,30 +90,29 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
   }
 
   function showHourGuide(hour: number) {
-    const chart = chartRef.current
-    if (!chart || !plotReadyRef.current) {
-      return
-    }
-
-    const plotElement = chart as Plotly.PlotlyHTMLElement
-    const guideX = hour + 0.5
-    const guideShape = hourlyProfileHoverGuideShapeIndex
-
-    void Plotly.relayout(plotElement, {
-      [`shapes[${guideShape}].x0`]: guideX,
-      [`shapes[${guideShape}].x1`]: guideX,
-      [`shapes[${guideShape}].visible`]: true,
-    })
+    updateHourGuide(true, hour)
   }
 
   function hideHourGuide() {
-    const chart = chartRef.current
-    if (!chart || !plotReadyRef.current) {
+    updateHourGuide(false)
+  }
+
+  function updateHourGuide(visible: boolean, hour?: number) {
+    const plotElement = plotElementRef.current
+    const shapes = plot.layout.shapes
+    if (!plotElement || !shapes) {
       return
     }
 
-    void Plotly.relayout(chart as Plotly.PlotlyHTMLElement, {
-      [`shapes[${hourlyProfileHoverGuideShapeIndex}].visible`]: false,
+    const guideX = hour === undefined ? undefined : hour + 0.5
+    const updatedShapes = shapes.map((shape, index) => (
+      index === hourlyProfileHoverGuideShapeIndex
+        ? { ...shape, x0: guideX ?? shape.x0, x1: guideX ?? shape.x1, visible }
+        : shape
+    ))
+
+    void Plotly.relayout(plotElement, {
+      shapes: updatedShapes,
     })
   }
 
@@ -126,7 +122,6 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
       return
     }
 
-    const plotElement = chart as Plotly.PlotlyHTMLElement
     const generation = ++plotGenerationRef.current
     let disposed = false
     let touchInteraction = false
@@ -188,12 +183,12 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
       responsive: true,
       displayModeBar: false,
       displaylogo: false,
-    }).then(() => {
+    }).then((plotElement) => {
       if (disposed || generation !== plotGenerationRef.current) {
         return
       }
 
-      plotReadyRef.current = true
+      plotElementRef.current = plotElement
       plotElement.on('plotly_hover', handleHover)
       plotElement.on('plotly_click', handleClick)
       plotElement.on('plotly_unhover', handleUnhover)
@@ -210,10 +205,11 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
       chart.removeEventListener('mouseleave', handlePointerLeave)
 
       if (generation === plotGenerationRef.current) {
-        plotReadyRef.current = false
-        plotElement.removeAllListeners('plotly_hover')
-        plotElement.removeAllListeners('plotly_click')
-        plotElement.removeAllListeners('plotly_unhover')
+        const plotElement = plotElementRef.current
+        plotElementRef.current = null
+        plotElement?.removeAllListeners('plotly_hover')
+        plotElement?.removeAllListeners('plotly_click')
+        plotElement?.removeAllListeners('plotly_unhover')
         void Plotly.purge(chart)
       }
     }

@@ -1,4 +1,4 @@
-import type Plotly from 'plotly.js-dist'
+import type { Data, Layout } from 'plotly.js-dist'
 import { chartColors, chartFont } from '../config.ts'
 import { LOCATION_HEALTH_HOURS } from '../locations/locations.config.ts'
 import {
@@ -13,8 +13,8 @@ import type {
 } from './hourlyProfileData.ts'
 
 export type HourlyProfilePlot = {
-  data: Plotly.Data[]
-  layout: Partial<Plotly.Layout>
+  data: Data[]
+  layout: Partial<Layout>
 }
 
 export const hourlyProfileHoverGuideShapeIndex = 2
@@ -43,7 +43,7 @@ export function createHourlyProfilePlot(
   const fullRangeY = points.flatMap((point) => [point.summary.min, point.summary.max, null])
   const fullRangeCustomdata = points.flatMap((point) => [point.hour, point.hour, null])
 
-  const data: Plotly.Data[] = [
+  const data: Data[] = [
     {
       type: 'bar',
       name: '5th to 95th percentile',
@@ -91,7 +91,7 @@ export function createHourlyProfilePlot(
     layer: 'below' as const,
   }
 
-  const layout: Partial<Plotly.Layout> = {
+  const layout: Partial<Layout> = {
     autosize: true,
     paper_bgcolor: chartColors.background,
     plot_bgcolor: chartColors.background,
