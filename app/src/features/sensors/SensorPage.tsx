@@ -331,7 +331,7 @@ function SensorPage() {
                     infoContent={(
                       <>
                         <p>
-                          Each hour groups measurements from the most recent seven days by the sensor&apos;s local time. Choose Avg, Min, or Max. The bar spans the lowest to highest selected readings, the circle marks the mean, and the inner bar shows where 90% of readings fell.
+                          Each hour groups measurements from the most recent seven days by the sensor&apos;s local time. Choose Avg, Min, or Max. The wide bar shows where 90% of selected readings fell, the thin red line marks the full low-to-high range, and the circle marks the mean. A taller red indicator means more day-to-day variation; a shorter one means greater consistency.
                         </p>
                         <p>
                           The shading highlights nighttime. WHO outdoor noise health limits are:

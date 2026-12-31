@@ -25,20 +25,20 @@ describe('hourly profile Plotly chart', () => {
 
     const plot = createHourlyProfilePlot(profile)
     const rangeTrace = plot.data.find((trace) => trace.type === 'bar')
-    const percentileTrace = plot.data.find((trace) => trace.name === '5th to 95th percentile')
+    const fullRangeTrace = plot.data.find((trace) => trace.name === 'Full range')
     const meanTrace = plot.data.find((trace) => trace.name === 'Mean')
 
     expect(rangeTrace).toMatchObject({
       x: [8.5],
-      y: [20],
-      base: [30],
+      y: [18],
+      base: [31],
       customdata: [8],
       marker: { cornerradius: '50%' },
     })
-    expect(percentileTrace).toMatchObject({
+    expect(fullRangeTrace).toMatchObject({
       mode: 'lines',
       x: [8.5, 8.5, null],
-      y: [31, 49, null],
+      y: [30, 50, null],
     })
     expect(meanTrace).toMatchObject({
       x: [8.5],
@@ -60,17 +60,18 @@ describe('hourly profile Plotly chart', () => {
     const maximumPlot = createHourlyProfilePlot(profile, 'max')
     const minimumRange = minimumPlot.data.find((trace) => trace.type === 'bar')
     const maximumRange = maximumPlot.data.find((trace) => trace.type === 'bar')
+    const minimumFullRange = minimumPlot.data.find((trace) => trace.name === 'Full range')
+    const maximumFullRange = maximumPlot.data.find((trace) => trace.name === 'Full range')
     const minimumMean = minimumPlot.data.find((trace) => trace.name === 'Mean')
     const maximumMean = maximumPlot.data.find((trace) => trace.name === 'Mean')
 
-    expect(minimumRange).toMatchObject({ base: [20], y: [6] })
+    expect(minimumRange).toMatchObject({ base: [20.3] })
+    expect(Number(minimumRange?.type === 'bar' ? minimumRange.y?.[0] : Number.NaN)).toBeCloseTo(5.4)
+    expect(minimumFullRange).toMatchObject({ y: [20, 26, null] })
     expect(minimumMean).toMatchObject({ y: [23] })
-    expect(minimumPlot.data.find((trace) => trace.name === '5th to 95th percentile'))
-      .toMatchObject({ y: [20.3, 25.7, null] })
-    expect(maximumRange).toMatchObject({ base: [40], y: [20] })
+    expect(maximumRange).toMatchObject({ base: [41], y: [18] })
+    expect(maximumFullRange).toMatchObject({ y: [40, 60, null] })
     expect(maximumMean).toMatchObject({ y: [50] })
-    expect(maximumPlot.data.find((trace) => trace.name === '5th to 95th percentile'))
-      .toMatchObject({ y: [41, 59, null] })
     expect(minimumPlot.layout.yaxis).toMatchObject({
       title: { text: 'Min Noise (dB)' },
     })

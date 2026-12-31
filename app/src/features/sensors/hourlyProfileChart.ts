@@ -39,21 +39,17 @@ export function createHourlyProfilePlot(
   const dataMax = Math.max(...values)
   const maxValue = dataMax > minValue ? dataMax : minValue + 10
   const hours = points.map((point) => point.hour + 0.5)
-  const percentileX = points.flatMap((point) => [point.hour + 0.5, point.hour + 0.5, null])
-  const percentileY = points.flatMap((point) => [
-    point.summary.percentile05,
-    point.summary.percentile95,
-    null,
-  ])
-  const percentileCustomdata = points.flatMap((point) => [point.hour, point.hour, null])
+  const fullRangeX = points.flatMap((point) => [point.hour + 0.5, point.hour + 0.5, null])
+  const fullRangeY = points.flatMap((point) => [point.summary.min, point.summary.max, null])
+  const fullRangeCustomdata = points.flatMap((point) => [point.hour, point.hour, null])
 
   const data: Plotly.Data[] = [
     {
       type: 'bar',
-      name: 'Lowest to highest',
+      name: '5th to 95th percentile',
       x: hours,
-      y: points.map((point) => point.summary.max - point.summary.min),
-      base: points.map((point) => point.summary.min),
+      y: points.map((point) => point.summary.percentile95 - point.summary.percentile05),
+      base: points.map((point) => point.summary.percentile05),
       width: 0.62,
       customdata: points.map((point) => point.hour),
       marker: { color: chartColors.fill, cornerradius: '50%' },
@@ -63,10 +59,10 @@ export function createHourlyProfilePlot(
     {
       type: 'scatter',
       mode: 'lines',
-      name: '5th to 95th percentile',
-      x: percentileX,
-      y: percentileY,
-      customdata: percentileCustomdata,
+      name: 'Full range',
+      x: fullRangeX,
+      y: fullRangeY,
+      customdata: fullRangeCustomdata,
       line: { color: chartColors.mean, width: 2 },
       hoverinfo: 'none',
       showlegend: false,
