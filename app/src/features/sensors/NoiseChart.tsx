@@ -297,6 +297,7 @@ export function NoiseChart({
       xaxis: {
         type: 'date',
         tickfont: chartFont,
+        ticklabelstandoff: 8,
         gridcolor: chartColors.grid,
         showspikes: true,
         spikemode: 'across',
@@ -310,6 +311,7 @@ export function NoiseChart({
       yaxis: {
         title: { text: 'Noise (dB)', font: chartFont },
         tickfont: chartFont,
+        ticklabelstandoff: 8,
         gridcolor: chartColors.grid,
         zeroline: false,
       },
