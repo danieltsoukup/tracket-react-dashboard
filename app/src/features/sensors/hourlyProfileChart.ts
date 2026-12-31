@@ -10,27 +10,39 @@ export type HourlyProfilePlot = {
 
 export const hourlyProfileHoverGuideShapeIndex = 2
 
+type CompleteHourlyProfilePoint = HourlyProfilePoint & {
+  min: number
+  max: number
+  mean: number
+  meanPercentile05: number
+  meanPercentile95: number
+}
+
 export function createHourlyProfilePlot(profile: HourlyProfilePoint[]): HourlyProfilePlot {
-  const points = profile.filter((point) => (
+  const points = profile.filter((point): point is CompleteHourlyProfilePoint => (
     point.count > 0 &&
     point.min !== null &&
     point.max !== null &&
     point.mean !== null &&
-    point.meanVariance !== null
+    point.meanPercentile05 !== null &&
+    point.meanPercentile95 !== null
   ))
-  const values = points.flatMap((point) => [point.min!, point.max!, point.mean!])
+  const values = points.flatMap((point) => [point.min, point.max, point.mean])
   const minValue = Math.min(30, ...values)
   const dataMax = Math.max(...values)
   const maxValue = dataMax > minValue ? dataMax : minValue + 10
   const hours = points.map((point) => point.hour + 0.5)
+  const percentileX = points.flatMap((point) => [point.hour + 0.5, point.hour + 0.5, null])
+  const percentileY = points.flatMap((point) => [point.meanPercentile05, point.meanPercentile95, null])
+  const percentileCustomdata = points.flatMap((point) => [point.hour, point.hour, null])
 
   const data: Plotly.Data[] = [
     {
       type: 'bar',
       name: 'Minimum to maximum',
       x: hours,
-      y: points.map((point) => point.max! - point.min!),
-      base: points.map((point) => point.min!),
+      y: points.map((point) => point.max - point.min),
+      base: points.map((point) => point.min),
       width: 0.62,
       customdata: points.map((point) => point.hour),
       marker: { color: chartColors.fill, cornerradius: '50%' },
@@ -39,20 +51,23 @@ export function createHourlyProfilePlot(profile: HourlyProfilePoint[]): HourlyPr
     },
     {
       type: 'scatter',
+      mode: 'lines',
+      name: '5th to 95th percentile',
+      x: percentileX,
+      y: percentileY,
+      customdata: percentileCustomdata,
+      line: { color: chartColors.mean, width: 2 },
+      hoverinfo: 'none',
+      showlegend: false,
+    },
+    {
+      type: 'scatter',
       mode: 'markers',
       name: 'Mean',
       x: hours,
-      y: points.map((point) => point.mean!),
+      y: points.map((point) => point.mean),
       customdata: points.map((point) => point.hour),
       marker: { color: chartColors.mean, size: 6, symbol: 'circle' },
-      error_y: {
-        type: 'data',
-        array: points.map((point) => Math.sqrt(point.meanVariance!)),
-        color: chartColors.mean,
-        thickness: 2,
-        width: 0,
-        visible: true,
-      },
       hoverinfo: 'none',
       showlegend: false,
     },

@@ -9,7 +9,8 @@ export type HourlyProfilePoint = {
   min: number | null
   max: number | null
   mean: number | null
-  meanVariance: number | null
+  meanPercentile05: number | null
+  meanPercentile95: number | null
   count: number
 }
 
@@ -17,8 +18,19 @@ type HourlyTotals = {
   min: number
   max: number
   mean: number
-  meanSquaredDeviation: number
+  meanValues: number[]
   count: number
+}
+
+function getPercentile(values: number[], percentile: number): number {
+  const sortedValues = [...values].sort((left, right) => left - right)
+  const position = (sortedValues.length - 1) * percentile
+  const lowerIndex = Math.floor(position)
+  const upperIndex = Math.ceil(position)
+  const interpolation = position - lowerIndex
+
+  return sortedValues[lowerIndex] +
+    (sortedValues[upperIndex] - sortedValues[lowerIndex]) * interpolation
 }
 
 export function prepareHourlyProfileData(measurements: NoiseMeasurement[]): HourlyProfilePoint[] {
@@ -30,7 +42,7 @@ export function prepareHourlyProfileData(measurements: NoiseMeasurement[]): Hour
     min: 0,
     max: 0,
     mean: 0,
-    meanSquaredDeviation: 0,
+    meanValues: [],
     count: 0,
   }))
 
@@ -45,10 +57,8 @@ export function prepareHourlyProfileData(measurements: NoiseMeasurement[]): Hour
     totals.min += measurement.min
     totals.max += measurement.max
     const count = totals.count + 1
-    /* Welford's algo for online variance calc */
-    const meanDelta = measurement.mean - totals.mean
-    totals.mean += meanDelta / count
-    totals.meanSquaredDeviation += meanDelta * (measurement.mean - totals.mean)
+    totals.mean += (measurement.mean - totals.mean) / count
+    totals.meanValues.push(measurement.mean)
     totals.count = count
   })
 
@@ -57,7 +67,8 @@ export function prepareHourlyProfileData(measurements: NoiseMeasurement[]): Hour
     min: totals.count > 0 ? totals.min / totals.count : null,
     max: totals.count > 0 ? totals.max / totals.count : null,
     mean: totals.count > 0 ? totals.mean : null,
-    meanVariance: totals.count > 0 ? Math.max(0, totals.meanSquaredDeviation / totals.count) : null,
+    meanPercentile05: totals.count > 0 ? getPercentile(totals.meanValues, 0.05) : null,
+    meanPercentile95: totals.count > 0 ? getPercentile(totals.meanValues, 0.95) : null,
     count: totals.count,
   }))
 }

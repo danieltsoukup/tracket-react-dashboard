@@ -8,7 +8,8 @@ function createProfilePoint(hour: number, values: Partial<HourlyProfilePoint> = 
     min: null,
     max: null,
     mean: null,
-    meanVariance: null,
+    meanPercentile05: null,
+    meanPercentile95: null,
     count: 0,
     ...values,
   }
@@ -21,13 +22,15 @@ describe('hourly profile Plotly chart', () => {
       min: 30,
       max: 50,
       mean: 40,
-      meanVariance: 4,
+      meanPercentile05: 38,
+      meanPercentile95: 42,
       count: 2,
     })
 
     const plot = createHourlyProfilePlot(profile)
     const rangeTrace = plot.data.find((trace) => trace.type === 'bar')
-    const meanTrace = plot.data.find((trace) => trace.type === 'scatter')
+    const percentileTrace = plot.data.find((trace) => trace.name === '5th to 95th percentile')
+    const meanTrace = plot.data.find((trace) => trace.name === 'Mean')
 
     expect(rangeTrace).toMatchObject({
       x: [8.5],
@@ -36,12 +39,16 @@ describe('hourly profile Plotly chart', () => {
       customdata: [8],
       marker: { cornerradius: '50%' },
     })
+    expect(percentileTrace).toMatchObject({
+      mode: 'lines',
+      x: [8.5, 8.5, null],
+      y: [38, 42, null],
+    })
     expect(meanTrace).toMatchObject({
       x: [8.5],
       y: [40],
       customdata: [8],
       marker: { symbol: 'circle' },
-      error_y: { array: [2] },
     })
   })
 

@@ -331,7 +331,10 @@ function SensorPage() {
                     infoContent={(
                       <>
                         <p>
-                          This chart shows typical noise levels for each hour of the day, averaged across the most recent seven days of hourly measurements.
+                          Each hour groups measurements from the most recent seven days by the sensor&apos;s local time. The bar spans the average of the recorded minimum levels to the average of the recorded maximum levels, and the circle marks the average of the recorded means.
+                        </p>
+                        <p>
+                          The whisker spans the 5th to 95th percentile of the recorded means for that hour. Percentiles are calculated from the sorted means, using linear interpolation between adjacent values.
                         </p>
                         <p>
                           The shading highlights nighttime. WHO outdoor noise health limits are:
