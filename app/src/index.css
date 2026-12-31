@@ -299,7 +299,14 @@ body {
 
 .hourly-profile-chart__axis-label {
   fill: rgb(var(--rgb-muted));
-  font-size: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.hourly-profile-chart__axis-title {
+  fill: rgb(var(--rgb-muted));
+  font-size: 12px;
   font-weight: 600;
   pointer-events: none;
 }
@@ -335,7 +342,7 @@ body {
 
 .hourly-profile-chart__hour-label {
   fill: rgb(var(--rgb-muted));
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 

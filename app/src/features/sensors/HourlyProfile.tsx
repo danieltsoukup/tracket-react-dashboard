@@ -35,8 +35,8 @@ type HourlyProfileProps = {
 
 const viewWidth = 360
 const viewHeight = 310
-const plotLeft = 20
-const plotRight = 350
+const plotLeft = 56
+const plotRight = 336
 const plotTop = 12
 const plotBottom = 270
 const hourBandWidth = (plotRight - plotLeft) / 24
@@ -192,6 +192,15 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
               </g>
             )
           })}
+          <text
+            className="hourly-profile-chart__axis-title"
+            x={14}
+            y={(plotTop + plotBottom) / 2}
+            textAnchor="middle"
+            transform={`rotate(-90 14 ${(plotTop + plotBottom) / 2})`}
+          >
+            Noise (dB)
+          </text>
           {guideHour !== null && (
             <line
               className="hourly-profile-chart__hover-guide"
