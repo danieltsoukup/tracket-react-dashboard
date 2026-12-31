@@ -4,24 +4,53 @@
 import type { NoiseMeasurement } from './sensors.api.ts'
 import { getSensorLocalHour } from '../../utils/sensorLocalTime.ts'
 
+export type HourlyProfileMetric = 'mean' | 'min' | 'max'
+
 export type HourlyProfilePoint = {
   hour: number
-  minMean: number | null
-  maxMean: number | null
-  mean: number | null
-  meanPercentile05: number | null
-  meanPercentile95: number | null
-  count: number
-}
-
-type HourlyTotals = {
-  mean: number
+  minValues: number[]
   meanValues: number[]
+  maxValues: number[]
   count: number
 }
 
-function getPercentile(values: number[], percentile: number): number {
-  const sortedValues = [...values].sort((left, right) => left - right)
+export const hourlyProfileMetricLabels: Record<HourlyProfileMetric, string> = {
+  mean: 'Mean',
+  min: 'Minimum',
+  max: 'Maximum',
+}
+
+export const hourlyProfileMetricButtonLabels: Record<HourlyProfileMetric, string> = {
+  mean: 'Mean',
+  min: 'Min',
+  max: 'Max',
+}
+
+export type HourlyProfileSummary = {
+  min: number
+  max: number
+  mean: number
+  percentile05: number
+  percentile95: number
+}
+
+const seriesKeyByMetric: Record<HourlyProfileMetric, keyof Pick<
+  HourlyProfilePoint,
+  'meanValues' | 'minValues' | 'maxValues'
+>> = {
+  mean: 'meanValues',
+  min: 'minValues',
+  max: 'maxValues',
+}
+
+export function getHourlyProfileValues(
+  point: HourlyProfilePoint,
+  metric: HourlyProfileMetric,
+): number[] {
+  return point[seriesKeyByMetric[metric]]
+}
+
+function getPercentile(sortedValues: number[], percentile: number): number {
   const position = (sortedValues.length - 1) * percentile
   const lowerIndex = Math.floor(position)
   const upperIndex = Math.ceil(position)
@@ -31,13 +60,31 @@ function getPercentile(values: number[], percentile: number): number {
     (sortedValues[upperIndex] - sortedValues[lowerIndex]) * interpolation
 }
 
+export function summarizeHourlyValues(values: number[]): HourlyProfileSummary | null {
+  if (values.length === 0) {
+    return null
+  }
+
+  const sortedValues = [...values].sort((left, right) => left - right)
+
+  return {
+    min: sortedValues[0],
+    max: sortedValues[sortedValues.length - 1],
+    mean: values.reduce((total, value) => total + value, 0) / values.length,
+    percentile05: getPercentile(sortedValues, 0.05),
+    percentile95: getPercentile(sortedValues, 0.95),
+  }
+}
+
 export function prepareHourlyProfileData(measurements: NoiseMeasurement[]): HourlyProfilePoint[] {
   /*
-    * Prepare hourly profile summaries of measurement means for each sensor-local hour.
+    * Group min, mean, and max readings by sensor-local hour.
   */
-  const hourlyTotals: HourlyTotals[] = Array.from({ length: 24 }, () => ({
-    mean: 0,
+  const hourlyTotals: HourlyProfilePoint[] = Array.from({ length: 24 }, (_, hour) => ({
+    hour,
+    minValues: [],
     meanValues: [],
+    maxValues: [],
     count: 0,
   }))
 
@@ -49,19 +96,11 @@ export function prepareHourlyProfileData(measurements: NoiseMeasurement[]): Hour
     }
 
     const totals = hourlyTotals[hour]
-    const count = totals.count + 1
-    totals.mean += (measurement.mean - totals.mean) / count
+    totals.minValues.push(measurement.min)
     totals.meanValues.push(measurement.mean)
-    totals.count = count
+    totals.maxValues.push(measurement.max)
+    totals.count += 1
   })
 
-  return hourlyTotals.map((totals, hour) => ({
-    hour,
-    minMean: totals.count > 0 ? Math.min(...totals.meanValues) : null,
-    maxMean: totals.count > 0 ? Math.max(...totals.meanValues) : null,
-    mean: totals.count > 0 ? totals.mean : null,
-    meanPercentile05: totals.count > 0 ? getPercentile(totals.meanValues, 0.05) : null,
-    meanPercentile95: totals.count > 0 ? getPercentile(totals.meanValues, 0.95) : null,
-    count: totals.count,
-  }))
+  return hourlyTotals
 }

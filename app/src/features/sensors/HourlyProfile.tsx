@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type Plotly from 'plotly.js-dist'
 import type { NoiseMeasurement } from './sensors.api.ts'
-import { prepareHourlyProfileData } from './hourlyProfileData.ts'
+import {
+  getHourlyProfileValues,
+  hourlyProfileMetricButtonLabels,
+  hourlyProfileMetricLabels,
+  prepareHourlyProfileData,
+  summarizeHourlyValues,
+} from './hourlyProfileData.ts'
+import type { HourlyProfileMetric } from './hourlyProfileData.ts'
 import {
   createHourlyProfilePlot,
   hourlyProfileHoverGuideShapeIndex,
@@ -20,11 +27,11 @@ type HourlyProfileTooltip = {
   top: number
   hour: number
   timeOfDayIcon: TimeOfDayIcon
-  minMean: number
-  maxMean: number
+  min: number
+  max: number
   mean: number
-  minMeanHealth: LocationHealth
-  maxMeanHealth: LocationHealth
+  minHealth: LocationHealth
+  maxHealth: LocationHealth
   meanHealth: LocationHealth
 }
 
@@ -32,28 +39,25 @@ type HourlyProfileProps = {
   measurements: NoiseMeasurement[]
 }
 
+const metricOptions: HourlyProfileMetric[] = ['mean', 'min', 'max']
+
 export function HourlyProfile({ measurements }: HourlyProfileProps) {
   const chartRef = useRef<HTMLDivElement | null>(null)
   const tooltipRef = useRef<HTMLDivElement | null>(null)
   const plotReadyRef = useRef(false)
   const plotGenerationRef = useRef(0)
   const [tooltip, setTooltip] = useState<HourlyProfileTooltip | null>(null)
+  const [metric, setMetric] = useState<HourlyProfileMetric>('mean')
   const profile = useMemo(() => prepareHourlyProfileData(measurements), [measurements])
   const hasProfileData = profile.some((point) => point.count > 0)
-  const plot = useMemo(() => createHourlyProfilePlot(profile), [profile])
+  const plot = useMemo(() => createHourlyProfilePlot(profile, metric), [metric, profile])
 
   function showHourTooltip(hour: number, pointX: number, pointY: number) {
     const point = profile[hour]
     const chart = chartRef.current
+    const summary = point ? summarizeHourlyValues(getHourlyProfileValues(point, metric)) : null
 
-    if (
-      !chart ||
-      !point ||
-      point.count === 0 ||
-      point.minMean === null ||
-      point.maxMean === null ||
-      point.mean === null
-    ) {
+    if (!chart || !point || !summary) {
       return
     }
 
@@ -65,15 +69,15 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
 
     setTooltip({
       left,
-      top: pointY - 12,
+      top: chart.offsetTop + pointY - 12,
       hour: point.hour,
       timeOfDayIcon: getTimeOfDayIcon(localHour) ?? dayNightIcons.night,
-      minMean: point.minMean,
-      maxMean: point.maxMean,
-      mean: point.mean,
-      minMeanHealth: getReadingHealth(localHour, point.minMean),
-      maxMeanHealth: getReadingHealth(localHour, point.maxMean),
-      meanHealth: getReadingHealth(localHour, point.mean),
+      min: summary.min,
+      max: summary.max,
+      mean: summary.mean,
+      minHealth: getReadingHealth(localHour, summary.min),
+      maxHealth: getReadingHealth(localHour, summary.max),
+      meanHealth: getReadingHealth(localHour, summary.mean),
     })
   }
 
@@ -221,24 +225,41 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
 
   return (
     <div className="hourly-profile">
+      <div className="hourly-profile__controls">
+        <span className="hourly-profile__controls-label">Show</span>
+        <div className="noise-chart-toggle" role="group" aria-label="Hourly profile value">
+          {metricOptions.map((option) => (
+            <button
+              key={option}
+              type="button"
+              className={metric === option
+                ? 'noise-chart-toggle__option noise-chart-toggle__option--active'
+                : 'noise-chart-toggle__option'}
+              aria-pressed={metric === option}
+              onClick={() => {
+                setTooltip(null)
+                setMetric(option)
+              }}
+            >
+              {hourlyProfileMetricButtonLabels[option]}
+            </button>
+          ))}
+        </div>
+      </div>
       <div
         ref={chartRef}
         className="hourly-profile-chart"
         role="img"
-        aria-label="Average noise by hour of day"
+        aria-label={`Hourly ${hourlyProfileMetricLabels[metric].toLowerCase()} noise by hour of day`}
       />
       <div className="hourly-profile__accessible-controls" role="group" aria-label="Hourly noise profile data points">
         {profile.map((point) => {
-          if (
-            point.count === 0 ||
-            point.minMean === null ||
-            point.maxMean === null ||
-            point.mean === null
-          ) {
+          const summary = summarizeHourlyValues(getHourlyProfileValues(point, metric))
+          if (!summary) {
             return null
           }
 
-          const label = `${String(point.hour).padStart(2, '0')}:00, lowest mean ${point.minMean.toFixed(1)} dB, average mean ${point.mean.toFixed(1)} dB, highest mean ${point.maxMean.toFixed(1)} dB`
+          const label = `${String(point.hour).padStart(2, '0')}:00, lowest ${hourlyProfileMetricLabels[metric].toLowerCase()} ${summary.min.toFixed(1)} dB, average ${summary.mean.toFixed(1)} dB, highest ${hourlyProfileMetricLabels[metric].toLowerCase()} ${summary.max.toFixed(1)} dB`
 
           return (
             <button
@@ -266,9 +287,9 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
             <span className="material-symbols-outlined" aria-hidden="true">{tooltip.timeOfDayIcon}</span>
           </div>
           {([
-            ['Max mean', tooltip.maxMean, tooltip.maxMeanHealth],
+            ['Max', tooltip.max, tooltip.maxHealth],
             ['Mean', tooltip.mean, tooltip.meanHealth],
-            ['Min mean', tooltip.minMean, tooltip.minMeanHealth],
+            ['Min', tooltip.min, tooltip.minHealth],
           ] as const).map(([label, value, health]) => (
             <div className="noise-chart-tooltip__value" key={label}>
               <span className="noise-chart-tooltip__label">{label}</span>

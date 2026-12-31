@@ -270,14 +270,40 @@ body {
 }
 
 .hourly-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   position: relative;
+}
+
+.hourly-profile__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  gap: 8px;
+}
+
+.hourly-profile__controls-label {
+  color: rgb(var(--rgb-muted));
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.hourly-profile__controls .noise-chart-toggle {
+  padding: 2px;
+}
+
+.hourly-profile__controls .noise-chart-toggle__option {
+  padding: 5px 9px;
+  font-size: 0.75rem;
 }
 
 .hourly-profile-chart {
   overflow: hidden;
   position: relative;
   width: 100%;
-  height: 285px;
+  height: 245px;
   background: rgb(var(--rgb-page-surface));
   border-radius: 25px;
 }
@@ -315,7 +341,7 @@ body {
 }
 
 .sensor-insights .hourly-profile-chart {
-  height: var(--sensor-insight-card-height);
+  height: calc(var(--sensor-insight-card-height) - 38px);
 }
 
 .sensor-insights .hourly-profile__empty {

@@ -331,10 +331,10 @@ function SensorPage() {
                     infoContent={(
                       <>
                         <p>
-                          Each hour groups measurements from the most recent seven days by the sensor&apos;s local time. The bar spans the lowest to highest recorded mean levels, and the circle marks the average of those means.
+                          Each hour groups measurements from the most recent seven days by the sensor&apos;s local time. Choose Mean, Min, or Max to select which readings to display. The bar spans the lowest to highest selected reading, and the circle marks their average.
                         </p>
                         <p>
-                          The whisker spans the 5th to 95th percentile of the recorded means for that hour. Percentiles are calculated from the sorted means, using linear interpolation between adjacent values.
+                          The whisker spans the 5th to 95th percentile of the selected readings for that hour. Percentiles are calculated from sorted values using linear interpolation between adjacent values.
                         </p>
                         <p>
                           The shading highlights nighttime. WHO outdoor noise health limits are:
