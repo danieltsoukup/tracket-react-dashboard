@@ -1,13 +1,12 @@
-import { useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent, PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type Plotly from 'plotly.js-dist'
 import type { NoiseMeasurement } from './sensors.api.ts'
 import { prepareHourlyProfileData } from './hourlyProfileData.ts'
 import {
-  createHourlyChartScale,
-  getMeanFadePositions,
-  getNoiseY,
+  createHourlyProfilePlot,
+  hourlyProfileHoverGuideShapeIndex,
 } from './hourlyProfileChart.ts'
-import { chartColors, dayNightIcons } from '../config.ts'
+import { dayNightIcons } from '../config.ts'
 import { getTimeOfDayIcon } from './chartTooltip.ts'
 import type { TimeOfDayIcon } from './chartTooltip.ts'
 import {
@@ -33,37 +32,17 @@ type HourlyProfileProps = {
   measurements: NoiseMeasurement[]
 }
 
-const viewWidth = 360
-const viewHeight = 310
-const plotLeft = 56
-const plotRight = 336
-const plotTop = 12
-const plotBottom = 270
-const hourBandWidth = (plotRight - plotLeft) / 24
-const barWidth = hourBandWidth * 0.62
-const nightHours = Array.from({ length: 24 }, (_, hour) => hour)
-  .filter((hour) => hour < LOCATION_HEALTH_HOURS.daytimeStart || hour >= LOCATION_HEALTH_HOURS.daytimeEnd)
-
 export function HourlyProfile({ measurements }: HourlyProfileProps) {
   const chartRef = useRef<HTMLDivElement | null>(null)
   const tooltipRef = useRef<HTMLDivElement | null>(null)
+  const plotReadyRef = useRef(false)
+  const plotGenerationRef = useRef(0)
   const [tooltip, setTooltip] = useState<HourlyProfileTooltip | null>(null)
-  const [guideHour, setGuideHour] = useState<number | null>(null)
   const profile = useMemo(() => prepareHourlyProfileData(measurements), [measurements])
   const hasProfileData = profile.some((point) => point.count > 0)
-  const scale = useMemo(() => createHourlyChartScale(profile, plotTop, plotBottom), [profile])
-  const ticks = useMemo(() => {
-    const firstTick = Math.ceil(scale.minValue / 10) * 10
-    const values: number[] = []
+  const plot = useMemo(() => createHourlyProfilePlot(profile), [profile])
 
-    for (let value = firstTick; value <= scale.maxValue; value += 10) {
-      values.push(value)
-    }
-
-    return values
-  }, [scale])
-
-  function showHourTooltip(hour: number, clientX: number, clientY: number) {
+  function showHourTooltip(hour: number, pointX: number, pointY: number) {
     const point = profile[hour]
     const chart = chartRef.current
 
@@ -72,14 +51,11 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
     }
 
     const bounds = chart.getBoundingClientRect()
-    const pointX = clientX - bounds.left
-    const pointY = clientY - bounds.top
     const tooltipWidth = tooltipRef.current?.offsetWidth ?? 180
     const preferredLeft = pointX + 14 + tooltipWidth > bounds.width ? pointX - tooltipWidth - 14 : pointX + 14
     const left = Math.max(8, Math.min(preferredLeft, bounds.width - tooltipWidth - 8))
     const localHour = `2000-01-01T${String(point.hour).padStart(2, '0')}:00:00Z`
 
-    setGuideHour(point.hour)
     setTooltip({
       left,
       top: pointY - 12,
@@ -101,19 +77,136 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
     }
 
     const bounds = chart.getBoundingClientRect()
-    showHourTooltip(hour, bounds.left + bounds.width / 2, bounds.top + bounds.height / 2)
+    showHourTooltip(hour, bounds.width / 2, bounds.height / 2)
+    showHourGuide(hour)
   }
 
-  function handleBarPointerEnter(hour: number, event: PointerEvent<SVGRectElement>) {
-    showHourTooltip(hour, event.clientX, event.clientY)
-  }
-
-  function handleBarKeyDown(hour: number, event: KeyboardEvent<SVGRectElement>) {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      showFocusedHourTooltip(hour)
+  function showHourGuide(hour: number) {
+    const chart = chartRef.current
+    if (!chart || !plotReadyRef.current) {
+      return
     }
+
+    const plotElement = chart as Plotly.PlotlyHTMLElement
+    const guideX = hour + 0.5
+    const guideShape = hourlyProfileHoverGuideShapeIndex
+
+    void Plotly.relayout(plotElement, {
+      [`shapes[${guideShape}].x0`]: guideX,
+      [`shapes[${guideShape}].x1`]: guideX,
+      [`shapes[${guideShape}].visible`]: true,
+    })
   }
+
+  function hideHourGuide() {
+    const chart = chartRef.current
+    if (!chart || !plotReadyRef.current) {
+      return
+    }
+
+    void Plotly.relayout(chart as Plotly.PlotlyHTMLElement, {
+      [`shapes[${hourlyProfileHoverGuideShapeIndex}].visible`]: false,
+    })
+  }
+
+  useEffect(() => {
+    const chart = chartRef.current
+    if (!chart || !hasProfileData) {
+      return
+    }
+
+    const plotElement = chart as Plotly.PlotlyHTMLElement
+    const generation = ++plotGenerationRef.current
+    let disposed = false
+    let touchInteraction = false
+
+    function showEventTooltip(
+      point: { customdata?: unknown; xPixel?: number; yPixel?: number } | undefined,
+      xPixel: number | undefined,
+      yPixel: number | undefined,
+      mouseEvent: MouseEvent | undefined,
+    ) {
+      const hour = Number(point?.customdata)
+      const activeChart = chartRef.current
+      if (!Number.isInteger(hour) || hour < 0 || hour >= profile.length || !activeChart) {
+        return
+      }
+
+      const bounds = activeChart.getBoundingClientRect()
+      const pointX = xPixel ?? point?.xPixel ?? (
+        mouseEvent ? mouseEvent.clientX - bounds.left : bounds.width / 2
+      )
+      const pointY = yPixel ?? point?.yPixel ?? (
+        mouseEvent ? mouseEvent.clientY - bounds.top : bounds.height / 2
+      )
+
+      showHourTooltip(hour, pointX, pointY)
+      showHourGuide(hour)
+    }
+
+    const handleHover = (event: Plotly.PlotHoverEvent) => {
+      const point = event.points[0]
+      showEventTooltip(point, event.xPixel, event.yPixel, event.event)
+    }
+    const handleClick = (event: Plotly.PlotMouseEvent) => {
+      const point = event.points[0]
+      showEventTooltip(point, event.xPixel, event.yPixel, event.event)
+    }
+    const handleUnhover = () => {
+      if (!touchInteraction) {
+        setTooltip(null)
+        hideHourGuide()
+      }
+    }
+    const handleTouchStart = () => {
+      touchInteraction = true
+    }
+    const handleMouseMove = () => {
+      touchInteraction = false
+    }
+    const handlePointerLeave = () => {
+      setTooltip(null)
+      hideHourGuide()
+    }
+
+    chart.addEventListener('touchstart', handleTouchStart, { passive: true })
+    chart.addEventListener('mousemove', handleMouseMove)
+    chart.addEventListener('mouseleave', handlePointerLeave)
+
+    void Plotly.newPlot(chart, plot.data, plot.layout, {
+      responsive: true,
+      displayModeBar: false,
+      displaylogo: false,
+    }).then(() => {
+      if (disposed || generation !== plotGenerationRef.current) {
+        return
+      }
+
+      plotReadyRef.current = true
+      plotElement.on('plotly_hover', handleHover)
+      plotElement.on('plotly_click', handleClick)
+      plotElement.on('plotly_unhover', handleUnhover)
+    }).catch((error: unknown) => {
+      if (!disposed) {
+        console.error('Failed to render hourly profile chart.', error)
+      }
+    })
+
+    return () => {
+      disposed = true
+      chart.removeEventListener('touchstart', handleTouchStart)
+      chart.removeEventListener('mousemove', handleMouseMove)
+      chart.removeEventListener('mouseleave', handlePointerLeave)
+
+      if (generation === plotGenerationRef.current) {
+        plotReadyRef.current = false
+        plotElement.removeAllListeners('plotly_hover')
+        plotElement.removeAllListeners('plotly_click')
+        plotElement.removeAllListeners('plotly_unhover')
+        void Plotly.purge(chart)
+      }
+    }
+  }, [hasProfileData, plot, profile])
 
   if (!hasProfileData) {
     return <p className="hourly-profile__empty">No hourly profile data available.</p>
@@ -124,161 +217,30 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
       <div
         ref={chartRef}
         className="hourly-profile-chart"
-        onPointerLeave={() => {
-          setTooltip(null)
-          setGuideHour(null)
-        }}
-      >
-        <svg
-          className="hourly-profile-chart__svg"
-          viewBox={`0 0 ${viewWidth} ${viewHeight}`}
-          preserveAspectRatio="xMidYMid meet"
-          role="group"
-          aria-label="Average noise by hour of day"
-        >
-          <defs>
-            {profile.map((point) => {
-              if (point.count === 0 || point.mean === null || point.meanVariance === null) {
-                return null
-              }
+        role="img"
+        aria-label="Average noise by hour of day"
+      />
+      <div className="hourly-profile__accessible-controls" role="group" aria-label="Hourly noise profile data points">
+        {profile.map((point) => {
+          if (point.count === 0 || point.min === null || point.max === null || point.mean === null) {
+            return null
+          }
 
-              const { innerY, outerY, markerInnerY, markerOuterY } =
-                getMeanFadePositions(point.mean, point.meanVariance, scale)
-              const gradientHeight = outerY - innerY
+          const label = `${String(point.hour).padStart(2, '0')}:00, minimum ${point.min.toFixed(1)} dB, mean ${point.mean.toFixed(1)} dB, maximum ${point.max.toFixed(1)} dB`
 
-              return (
-                <linearGradient
-                  key={point.hour}
-                  id={`hourly-profile-mean-${point.hour}`}
-                  gradientUnits="userSpaceOnUse"
-                  x1="0"
-                  x2="0"
-                  y1={innerY}
-                  y2={outerY}
-                >
-                  <stop offset="0%" stopColor={chartColors.fill} />
-                  <stop offset={`${((markerInnerY - innerY) / gradientHeight) * 100}%`} stopColor={chartColors.mean} />
-                  <stop offset={`${((markerOuterY - innerY) / gradientHeight) * 100}%`} stopColor={chartColors.mean} />
-                  <stop offset="100%" stopColor={chartColors.fill} />
-                </linearGradient>
-              )
-            })}
-          </defs>
-          {nightHours.map((hour) => (
-            <rect
-              key={`night-${hour}`}
-              className="hourly-profile-chart__night-zone"
-              x={plotLeft + hour * hourBandWidth}
-              y={plotTop}
-              width={hourBandWidth}
-              height={plotBottom - plotTop}
+          return (
+            <button
+              key={point.hour}
+              type="button"
+              aria-label={label}
+              onFocus={() => showFocusedHourTooltip(point.hour)}
+              onBlur={() => {
+                setTooltip(null)
+                hideHourGuide()
+              }}
             />
-          ))}
-          {ticks.map((tick) => {
-            const y = getNoiseY(tick, scale)
-
-            return (
-              <g key={tick}>
-                <line
-                  className="hourly-profile-chart__grid-line"
-                  x1={plotLeft}
-                  y1={y}
-                  x2={plotRight}
-                  y2={y}
-                />
-                <text className="hourly-profile-chart__axis-label" x={plotLeft - 4} y={y} textAnchor="end" dominantBaseline="central">
-                  {tick}
-                </text>
-              </g>
-            )
-          })}
-          <text
-            className="hourly-profile-chart__axis-title"
-            x={14}
-            y={(plotTop + plotBottom) / 2}
-            textAnchor="middle"
-            transform={`rotate(-90 14 ${(plotTop + plotBottom) / 2})`}
-          >
-            Noise (dB)
-          </text>
-          {guideHour !== null && (
-            <line
-              className="hourly-profile-chart__hover-guide"
-              x1={plotLeft + (guideHour + 0.5) * hourBandWidth}
-              y1={plotTop}
-              x2={plotLeft + (guideHour + 0.5) * hourBandWidth}
-              y2={plotBottom}
-              stroke={chartColors.spike}
-              strokeDasharray="3 4"
-              strokeWidth="1"
-              pointerEvents="none"
-            />
-          )}
-          {profile.map((point) => {
-            if (
-              point.count === 0 ||
-              point.min === null ||
-              point.max === null ||
-              point.mean === null ||
-              point.meanVariance === null
-            ) {
-              return null
-            }
-
-            const x = plotLeft + (point.hour + 0.5) * hourBandWidth
-            const minY = getNoiseY(point.min, scale)
-            const maxY = getNoiseY(point.max, scale)
-            const { innerY, outerY } = getMeanFadePositions(point.mean, point.meanVariance, scale)
-            const hourLabel = `${String(point.hour).padStart(2, '0')}:00`
-            const accessibleLabel = `${hourLabel}, minimum ${point.min.toFixed(1)} dB, mean ${point.mean.toFixed(1)} dB, maximum ${point.max.toFixed(1)} dB`
-
-            return (
-              <g key={point.hour}>
-                <rect
-                  className="hourly-profile-chart__range"
-                  x={x - barWidth / 2}
-                  y={maxY}
-                  width={barWidth}
-                  height={Math.max(1, minY - maxY)}
-                  rx={barWidth / 2}
-                  fill={chartColors.fill}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={accessibleLabel}
-                  onPointerEnter={(event) => handleBarPointerEnter(point.hour, event)}
-                  onFocus={() => showFocusedHourTooltip(point.hour)}
-                  onBlur={() => {
-                    setTooltip(null)
-                    setGuideHour(null)
-                  }}
-                  onClick={(event) => showHourTooltip(point.hour, event.clientX, event.clientY)}
-                  onKeyDown={(event) => handleBarKeyDown(point.hour, event)}
-                />
-                <rect
-                  className="hourly-profile-chart__mean"
-                  x={x - barWidth / 2}
-                  y={innerY}
-                  width={barWidth}
-                  height={outerY - innerY}
-                  rx={barWidth / 2}
-                  fill={`url(#hourly-profile-mean-${point.hour})`}
-                  pointerEvents="none"
-                />
-              </g>
-            )
-          })}
-          {[0, 6, 12, 18].map((hour) => (
-            <text
-              key={hour}
-              className="hourly-profile-chart__hour-label"
-              x={plotLeft + (hour + 0.5) * hourBandWidth}
-              y={290}
-              textAnchor="middle"
-            >
-              {`${String(hour).padStart(2, '0')}:00`}
-            </text>
-          ))}
-        </svg>
+          )
+        })}
       </div>
       {tooltip && (
         <div

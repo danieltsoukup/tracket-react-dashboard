@@ -1,73 +1,130 @@
+import type Plotly from 'plotly.js-dist'
+import { chartColors, chartFont } from '../config.ts'
+import { LOCATION_HEALTH_HOURS } from '../locations/locations.config.ts'
 import type { HourlyProfilePoint } from './hourlyProfileData.ts'
 
-export type HourlyChartScale = {
-  minValue: number
-  maxValue: number
-  top: number
-  bottom: number
+export type HourlyProfilePlot = {
+  data: Plotly.Data[]
+  layout: Partial<Plotly.Layout>
 }
 
-const minimumMeanMarkerLength = 3
-const meanFadePadding = 1
+export const hourlyProfileHoverGuideShapeIndex = 2
 
-export function createHourlyChartScale(
-  profile: HourlyProfilePoint[],
-  top = 12,
-  bottom = 270,
-): HourlyChartScale {
-  const values = profile
-    .flatMap((point) => [point.min, point.max, point.mean])
-    .filter((value): value is number => value !== null)
+export function createHourlyProfilePlot(profile: HourlyProfilePoint[]): HourlyProfilePlot {
+  const points = profile.filter((point) => (
+    point.count > 0 &&
+    point.min !== null &&
+    point.max !== null &&
+    point.mean !== null &&
+    point.meanVariance !== null
+  ))
+  const values = points.flatMap((point) => [point.min!, point.max!, point.mean!])
   const minValue = Math.min(30, ...values)
   const dataMax = Math.max(...values)
+  const maxValue = dataMax > minValue ? dataMax : minValue + 10
+  const hours = points.map((point) => point.hour + 0.5)
 
-  return {
-    minValue,
-    maxValue: dataMax > minValue ? dataMax : minValue + 10,
-    top,
-    bottom,
+  const data: Plotly.Data[] = [
+    {
+      type: 'bar',
+      name: 'Minimum to maximum',
+      x: hours,
+      y: points.map((point) => point.max! - point.min!),
+      base: points.map((point) => point.min!),
+      width: 0.62,
+      customdata: points.map((point) => point.hour),
+      marker: { color: chartColors.fill },
+      hoverinfo: 'none',
+      showlegend: false,
+    },
+    {
+      type: 'scatter',
+      mode: 'markers',
+      name: 'Mean',
+      x: hours,
+      y: points.map((point) => point.mean!),
+      customdata: points.map((point) => point.hour),
+      marker: { color: chartColors.mean, size: 6, symbol: 'line-ns' },
+      error_y: {
+        type: 'data',
+        array: points.map((point) => Math.sqrt(point.meanVariance!)),
+        color: chartColors.mean,
+        thickness: 2,
+        width: 0,
+        visible: true,
+      },
+      hoverinfo: 'none',
+      showlegend: false,
+    },
+  ]
+
+  const nightZone = {
+    type: 'rect' as const,
+    yref: 'paper' as const,
+    y0: 0,
+    y1: 1,
+    fillcolor: chartColors.nightzone,
+    opacity: 0.75,
+    line: { width: 0 },
+    layer: 'below' as const,
   }
-}
 
-export function getNoiseY(value: number, scale: HourlyChartScale): number {
-  const valueRatio = (value - scale.minValue) / (scale.maxValue - scale.minValue)
-  const clampedRatio = Math.max(0, Math.min(1, valueRatio))
-
-  return scale.bottom - clampedRatio * (scale.bottom - scale.top)
-}
-
-export function getMeanFadePositions(
-  mean: number,
-  variance: number,
-  scale: HourlyChartScale,
-): {
-  meanY: number
-  innerY: number
-  outerY: number
-  markerInnerY: number
-  markerOuterY: number
-} {
-  const meanY = getNoiseY(mean, scale)
-  const pixelsPerDb = (scale.bottom - scale.top) / (scale.maxValue - scale.minValue)
-  const markerLength = Math.min(minimumMeanMarkerLength, scale.bottom - scale.top)
-  const markerInnerY = Math.min(
-    Math.max(meanY - markerLength / 2, scale.top),
-    scale.bottom - markerLength,
-  )
-  const markerOuterY = markerInnerY + markerLength
-  const varianceHalfWidth = Math.sqrt(Math.max(0, variance)) * pixelsPerDb
-
-  return {
-    meanY,
-    innerY: Math.max(
-      scale.top,
-      Math.min(meanY - varianceHalfWidth, markerInnerY - meanFadePadding),
-    ),
-    outerY: Math.min(
-      scale.bottom,
-      Math.max(meanY + varianceHalfWidth, markerOuterY + meanFadePadding),
-    ),
-    markerInnerY,
-    markerOuterY,
+  const layout: Partial<Plotly.Layout> = {
+    autosize: true,
+    paper_bgcolor: chartColors.background,
+    plot_bgcolor: chartColors.background,
+    font: chartFont,
+    margin: { t: 12, r: 24, b: 48, l: 56 },
+    hovermode: 'closest',
+    dragmode: false,
+    showlegend: false,
+    barmode: 'overlay',
+    shapes: [
+      {
+        ...nightZone,
+        xref: 'x',
+        x0: 0,
+        x1: LOCATION_HEALTH_HOURS.daytimeStart,
+      },
+      {
+        ...nightZone,
+        xref: 'x',
+        x0: LOCATION_HEALTH_HOURS.daytimeEnd,
+        x1: 24,
+      },
+      {
+        type: 'line',
+        xref: 'x',
+        x0: 0,
+        x1: 0,
+        yref: 'paper',
+        y0: 0,
+        y1: 1,
+        line: { color: chartColors.spike, width: 1, dash: 'dot' },
+        visible: false,
+      },
+    ],
+    xaxis: {
+      range: [0, 24],
+      tickmode: 'array',
+      tickvals: [0.5, 6.5, 12.5, 18.5],
+      ticktext: ['00:00', '06:00', '12:00', '18:00'],
+      tickfont: chartFont,
+      showgrid: false,
+      zeroline: false,
+      fixedrange: true,
+    },
+    yaxis: {
+      title: { text: 'Noise (dB)', font: chartFont },
+      range: [minValue, maxValue],
+      tick0: Math.ceil(minValue / 10) * 10,
+      dtick: 10,
+      tickfont: chartFont,
+      gridcolor: chartColors.grid,
+      zeroline: false,
+      fixedrange: true,
+    },
   }
+
+  return { data, layout }
 }

@@ -274,6 +274,7 @@ body {
 }
 
 .hourly-profile-chart {
+  overflow: hidden;
   position: relative;
   width: 100%;
   height: 285px;
@@ -281,73 +282,13 @@ body {
   border-radius: 25px;
 }
 
-.hourly-profile-chart__svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.hourly-profile-chart__night-zone {
-  fill: #E9ECEA;
-  opacity: 0.75;
-}
-
-.hourly-profile-chart__grid-line {
-  stroke: var(--color-border);
-  stroke-width: 1;
-}
-
-.hourly-profile-chart__axis-label {
-  fill: rgb(var(--rgb-muted));
-  font-size: 12px;
-  font-weight: 600;
-  pointer-events: none;
-}
-
-.hourly-profile-chart__axis-title {
-  fill: rgb(var(--rgb-muted));
-  font-size: 12px;
-  font-weight: 600;
-  pointer-events: none;
-}
-
-.hourly-profile-chart__range {
-  cursor: pointer;
-  stroke: rgb(var(--rgb-page-surface));
-  stroke-width: 1;
-  transition: filter 120ms ease;
-}
-
-.hourly-profile-chart__range:hover,
-.hourly-profile-chart__range:focus-visible {
-  filter: brightness(0.94);
-  outline: none;
-}
-
-.hourly-profile-chart__range:focus-visible {
-  stroke: rgb(var(--rgb-text));
-  stroke-width: 2;
-}
-
-.hourly-profile-chart__mean {
-  pointer-events: none;
-  stroke: rgb(var(--rgb-page-surface));
-  stroke-width: 1;
-}
-
-.hourly-profile-chart__range:focus-visible + .hourly-profile-chart__mean {
-  stroke: rgb(var(--rgb-text));
-  stroke-width: 2;
-}
-
-.hourly-profile-chart__hour-label {
-  fill: rgb(var(--rgb-muted));
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.hourly-profile-chart__hover-guide {
-  pointer-events: none;
+.hourly-profile__accessible-controls {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .hourly-profile__empty {
