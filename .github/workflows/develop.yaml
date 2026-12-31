@@ -1,11 +1,10 @@
-name: Checks and Preview Deployment
+name: Checks & Preview Deployment
 
 on:
   push:
     ignore:
       - main
       
-
 permissions:
   actions: read
   contents: read
@@ -18,9 +17,9 @@ jobs:
   lint-unit-test:
     uses: ./.github/workflows/lint_unit_test.yaml
 
-  # deploy-preview:
-  #   needs:
-  #     - codeql
-  #     - lint-unit-test
-  #   uses: ./.github/workflows/vercel_preview_deploy.yaml
-  #   secrets: inherit
+  deploy-preview:
+    needs:
+      - codeql
+      - lint-unit-test
+    uses: ./.github/workflows/vercel_preview_deploy.yaml
+    secrets: inherit
