@@ -331,7 +331,7 @@ function SensorPage() {
                     infoContent={(
                       <>
                         <p>
-                          Each hour groups measurements from the most recent seven days by the sensor&apos;s local time. The bar spans the average of the recorded minimum levels to the average of the recorded maximum levels, and the circle marks the average of the recorded means.
+                          Each hour groups measurements from the most recent seven days by the sensor&apos;s local time. The bar spans the lowest to highest recorded mean levels, and the circle marks the average of those means.
                         </p>
                         <p>
                           The whisker spans the 5th to 95th percentile of the recorded means for that hour. Percentiles are calculated from the sorted means, using linear interpolation between adjacent values.

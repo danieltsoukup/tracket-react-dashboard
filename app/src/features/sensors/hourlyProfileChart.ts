@@ -11,8 +11,8 @@ export type HourlyProfilePlot = {
 export const hourlyProfileHoverGuideShapeIndex = 2
 
 type CompleteHourlyProfilePoint = HourlyProfilePoint & {
-  min: number
-  max: number
+  minMean: number
+  maxMean: number
   mean: number
   meanPercentile05: number
   meanPercentile95: number
@@ -21,13 +21,13 @@ type CompleteHourlyProfilePoint = HourlyProfilePoint & {
 export function createHourlyProfilePlot(profile: HourlyProfilePoint[]): HourlyProfilePlot {
   const points = profile.filter((point): point is CompleteHourlyProfilePoint => (
     point.count > 0 &&
-    point.min !== null &&
-    point.max !== null &&
+    point.minMean !== null &&
+    point.maxMean !== null &&
     point.mean !== null &&
     point.meanPercentile05 !== null &&
     point.meanPercentile95 !== null
   ))
-  const values = points.flatMap((point) => [point.min, point.max, point.mean])
+  const values = points.flatMap((point) => [point.minMean, point.maxMean, point.mean])
   const minValue = Math.min(30, ...values)
   const dataMax = Math.max(...values)
   const maxValue = dataMax > minValue ? dataMax : minValue + 10
@@ -39,10 +39,10 @@ export function createHourlyProfilePlot(profile: HourlyProfilePoint[]): HourlyPr
   const data: Plotly.Data[] = [
     {
       type: 'bar',
-      name: 'Minimum to maximum',
+      name: 'Lowest to highest mean',
       x: hours,
-      y: points.map((point) => point.max - point.min),
-      base: points.map((point) => point.min),
+      y: points.map((point) => point.maxMean - point.minMean),
+      base: points.map((point) => point.minMean),
       width: 0.62,
       customdata: points.map((point) => point.hour),
       marker: { color: chartColors.fill, cornerradius: '50%' },

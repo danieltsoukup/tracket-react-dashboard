@@ -20,11 +20,11 @@ type HourlyProfileTooltip = {
   top: number
   hour: number
   timeOfDayIcon: TimeOfDayIcon
-  min: number
-  max: number
+  minMean: number
+  maxMean: number
   mean: number
-  minHealth: LocationHealth
-  maxHealth: LocationHealth
+  minMeanHealth: LocationHealth
+  maxMeanHealth: LocationHealth
   meanHealth: LocationHealth
 }
 
@@ -46,7 +46,14 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
     const point = profile[hour]
     const chart = chartRef.current
 
-    if (!chart || !point || point.count === 0 || point.min === null || point.max === null || point.mean === null) {
+    if (
+      !chart ||
+      !point ||
+      point.count === 0 ||
+      point.minMean === null ||
+      point.maxMean === null ||
+      point.mean === null
+    ) {
       return
     }
 
@@ -61,11 +68,11 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
       top: pointY - 12,
       hour: point.hour,
       timeOfDayIcon: getTimeOfDayIcon(localHour) ?? dayNightIcons.night,
-      min: point.min,
-      max: point.max,
+      minMean: point.minMean,
+      maxMean: point.maxMean,
       mean: point.mean,
-      minHealth: getReadingHealth(localHour, point.min),
-      maxHealth: getReadingHealth(localHour, point.max),
+      minMeanHealth: getReadingHealth(localHour, point.minMean),
+      maxMeanHealth: getReadingHealth(localHour, point.maxMean),
       meanHealth: getReadingHealth(localHour, point.mean),
     })
   }
@@ -222,11 +229,16 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
       />
       <div className="hourly-profile__accessible-controls" role="group" aria-label="Hourly noise profile data points">
         {profile.map((point) => {
-          if (point.count === 0 || point.min === null || point.max === null || point.mean === null) {
+          if (
+            point.count === 0 ||
+            point.minMean === null ||
+            point.maxMean === null ||
+            point.mean === null
+          ) {
             return null
           }
 
-          const label = `${String(point.hour).padStart(2, '0')}:00, minimum ${point.min.toFixed(1)} dB, mean ${point.mean.toFixed(1)} dB, maximum ${point.max.toFixed(1)} dB`
+          const label = `${String(point.hour).padStart(2, '0')}:00, lowest mean ${point.minMean.toFixed(1)} dB, average mean ${point.mean.toFixed(1)} dB, highest mean ${point.maxMean.toFixed(1)} dB`
 
           return (
             <button
@@ -254,9 +266,9 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
             <span className="material-symbols-outlined" aria-hidden="true">{tooltip.timeOfDayIcon}</span>
           </div>
           {([
-            ['Max', tooltip.max, tooltip.maxHealth],
+            ['Max mean', tooltip.maxMean, tooltip.maxMeanHealth],
             ['Mean', tooltip.mean, tooltip.meanHealth],
-            ['Min', tooltip.min, tooltip.minHealth],
+            ['Min mean', tooltip.minMean, tooltip.minMeanHealth],
           ] as const).map(([label, value, health]) => (
             <div className="noise-chart-tooltip__value" key={label}>
               <span className="noise-chart-tooltip__label">{label}</span>

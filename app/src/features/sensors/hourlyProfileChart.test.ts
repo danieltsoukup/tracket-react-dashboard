@@ -5,8 +5,8 @@ import type { HourlyProfilePoint } from './hourlyProfileData.ts'
 function createProfilePoint(hour: number, values: Partial<HourlyProfilePoint> = {}): HourlyProfilePoint {
   return {
     hour,
-    min: null,
-    max: null,
+    minMean: null,
+    maxMean: null,
     mean: null,
     meanPercentile05: null,
     meanPercentile95: null,
@@ -19,8 +19,8 @@ describe('hourly profile Plotly chart', () => {
   it('creates range and mean traces for populated hours', () => {
     const profile = Array.from({ length: 24 }, (_, hour) => createProfilePoint(hour))
     profile[8] = createProfilePoint(8, {
-      min: 30,
-      max: 50,
+      minMean: 30,
+      maxMean: 50,
       mean: 40,
       meanPercentile05: 38,
       meanPercentile95: 42,

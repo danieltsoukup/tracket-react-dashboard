@@ -6,8 +6,8 @@ import { getSensorLocalHour } from '../../utils/sensorLocalTime.ts'
 
 export type HourlyProfilePoint = {
   hour: number
-  min: number | null
-  max: number | null
+  minMean: number | null
+  maxMean: number | null
   mean: number | null
   meanPercentile05: number | null
   meanPercentile95: number | null
@@ -15,8 +15,6 @@ export type HourlyProfilePoint = {
 }
 
 type HourlyTotals = {
-  min: number
-  max: number
   mean: number
   meanValues: number[]
   count: number
@@ -35,12 +33,9 @@ function getPercentile(values: number[], percentile: number): number {
 
 export function prepareHourlyProfileData(measurements: NoiseMeasurement[]): HourlyProfilePoint[] {
   /*
-    * Prepare hourly profile data from noise measurements.
-    * The function calculates the average min, max, and mean values for each hour of the day (0-23).
+    * Prepare hourly profile summaries of measurement means for each sensor-local hour.
   */
   const hourlyTotals: HourlyTotals[] = Array.from({ length: 24 }, () => ({
-    min: 0,
-    max: 0,
     mean: 0,
     meanValues: [],
     count: 0,
@@ -54,8 +49,6 @@ export function prepareHourlyProfileData(measurements: NoiseMeasurement[]): Hour
     }
 
     const totals = hourlyTotals[hour]
-    totals.min += measurement.min
-    totals.max += measurement.max
     const count = totals.count + 1
     totals.mean += (measurement.mean - totals.mean) / count
     totals.meanValues.push(measurement.mean)
@@ -64,8 +57,8 @@ export function prepareHourlyProfileData(measurements: NoiseMeasurement[]): Hour
 
   return hourlyTotals.map((totals, hour) => ({
     hour,
-    min: totals.count > 0 ? totals.min / totals.count : null,
-    max: totals.count > 0 ? totals.max / totals.count : null,
+    minMean: totals.count > 0 ? Math.min(...totals.meanValues) : null,
+    maxMean: totals.count > 0 ? Math.max(...totals.meanValues) : null,
     mean: totals.count > 0 ? totals.mean : null,
     meanPercentile05: totals.count > 0 ? getPercentile(totals.meanValues, 0.05) : null,
     meanPercentile95: totals.count > 0 ? getPercentile(totals.meanValues, 0.95) : null,
