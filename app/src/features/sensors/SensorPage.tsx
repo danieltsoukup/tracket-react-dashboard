@@ -11,6 +11,7 @@ import { fetchSensorNoise, type NoiseGranularity, type NoiseMeasurement } from '
 import { fetchSensorAnnotations, type Annotation } from './annotations.api.ts'
 import { LatestNoiseReading } from './LatestNoiseReading.tsx'
 import { HourlyProfile } from './HourlyProfile.tsx'
+import { formatProfileDateRange } from './hourlyProfileDate.ts'
 import { NoiseChart } from './NoiseChart.tsx'
 import { prepareNoiseChartData, type NoiseChartData } from './noiseChartData.ts'
 import { SensorLocationMap } from './SensorLocationMap.tsx'
@@ -288,6 +289,7 @@ function SensorPage() {
       : sensorHealth === 'active'
         ? 'Moderate'
         : 'Unknown'
+  const profileDateRange = formatProfileDateRange(profileMeasurements)
 
   return (
     <main className="sensor-page">
@@ -324,12 +326,12 @@ function SensorPage() {
                     <LatestNoiseReading active={location.active} measurements={hourlyMeasurements} />
                   </SensorPanel>
                   <SensorPanel
-                    title="Daily noise profile"
+                    title={profileDateRange ? `Daily profile: ${profileDateRange}` : 'Daily profile'}
                     icon="show_chart"
                     infoContent={(
                       <>
                         <p>
-                          This chart shows typical noise levels for each hour of the day, averaged across the most recent seven days of hourly measurements.
+                          Each hour groups measurements from the most recent seven days by the sensor&apos;s local time. Choose Avg, Min, or Max. The wide bar shows where 90% of selected readings fell, the thin red line marks the full low-to-high range, and the circle marks the mean. A taller red indicator means more day-to-day variation; a shorter one means greater consistency.
                         </p>
                         <p>
                           The shading highlights nighttime. WHO outdoor noise health limits are:
@@ -342,7 +344,7 @@ function SensorPage() {
                       </>
                     )}
                   >
-                    <HourlyProfile active={location.active} measurements={profileMeasurements} />
+                    <HourlyProfile measurements={profileMeasurements} />
                   </SensorPanel>
                   <SensorPanel title={location.label} icon="location_on">
                     <SensorLocationMap location={location} />
