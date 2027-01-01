@@ -7,7 +7,7 @@ tracket-react-dashboard/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   └── workflows/                 # CI, CodeQL, and Vercel deployment workflows
-├── app/                            # React/Vite application root
+├── frontend/                       # React/Vite application root
 │   ├── public/                     # Static assets copied into the build
 │   ├── src/
 │   │   ├── features/
@@ -43,15 +43,15 @@ are generated and are not committed.
 
 ### App entry and routing
 
-- `app/src/main.tsx` mounts the React application.
-- `app/src/App.tsx` configures the browser router: `/locations` renders the
+- `frontend/src/main.tsx` mounts the React application.
+- `frontend/src/App.tsx` configures the browser router: `/locations` renders the
   locations map, `/locations/:sensorId` renders a sensor detail page, and
   unknown paths redirect to `/locations`.
-- `app/src/index.css` contains the shared and feature-level application styles.
-- `app/public/` contains static files served from the site root, including the
+- `frontend/src/index.css` contains the shared and feature-level application styles.
+- `frontend/public/` contains static files served from the site root, including the
   Tracket logo and favicon.
 
-### `app/src/features/locations/`
+### `frontend/src/features/locations/`
 
 - `LocationsPage.tsx` loads location data and owns the Leaflet map, clustered
   markers, status filters, viewport statistics, and loading/error states.
@@ -62,7 +62,7 @@ are generated and are not committed.
   classification, and marker status colors.
 - `locations.*.test.ts` covers the API and status/configuration behavior.
 
-### `app/src/features/sensors/`
+### `frontend/src/features/sensors/`
 
 - `SensorPage.tsx` loads location, noise, and annotation data and composes the
   sensor detail view.
@@ -79,11 +79,11 @@ are generated and are not committed.
 - `*.test.ts` files colocated in this feature cover API clients and data
   preparation/download behavior.
 
-`app/src/features/config.ts` contains shared API and chart presentation
-settings; `app/src/features/infoModal.tsx` contains shared informational
+`frontend/src/features/config.ts` contains shared API and chart presentation
+settings; `frontend/src/features/infoModal.tsx` contains shared informational
 content.
 
-### `app/src/utils/`
+### `frontend/src/utils/`
 
 - `sensorLocalTime.ts` parses and formats timestamp wall-clock fields, shifts
   sensor-local calendar dates, and prepares chart/request timestamps.
@@ -93,8 +93,8 @@ content.
 
 ## Application configuration
 
-- `app/package.json` defines dependencies and npm scripts. Run commands from
-  the `app/` directory:
+- `frontend/package.json` defines dependencies and npm scripts. Run commands from
+  the `frontend/` directory:
 
   ```bash
   npm run dev
@@ -104,15 +104,15 @@ content.
   npm run preview
   ```
 
-- `app/package-lock.json` pins npm dependency versions.
-- `app/vite.config.ts` configures Vite and the React plugin.
-- `app/tsconfig.json`, `app/tsconfig.app.json`, and
-  `app/tsconfig.node.json` configure TypeScript for the project, browser app,
+- `frontend/package-lock.json` pins npm dependency versions.
+- `frontend/vite.config.ts` configures Vite and the React plugin.
+- `frontend/tsconfig.json`, `frontend/tsconfig.app.json`, and
+  `frontend/tsconfig.node.json` configure TypeScript for the project, browser app,
   and Node/Vite configuration.
-- `app/.oxlintrc.json` configures Oxlint.
-- `app/.env.development.local.example` documents the optional development-only
+- `frontend/.oxlintrc.json` configures Oxlint.
+- `frontend/.env.development.local.example` documents the optional development-only
   Stadia tile API key variable.
-- `app/vercel.json` configures Vercel behavior for the app.
+- `frontend/vercel.json` configures Vercel behavior for the app.
 
 ## Repository documentation and automation
 

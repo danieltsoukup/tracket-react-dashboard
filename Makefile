@@ -1,5 +1,7 @@
 .PHONY: setup setup-env install build test dev vercel-install vercel-login
 
+APP_DIR ?= frontend
+
 setup: setup-env install vercel-login
 
 setup-env:
@@ -12,19 +14,19 @@ setup-env:
 			print "VITE_STADIA_API_KEY=" ENVIRON["STADIA_API_KEY"]; \
 		else \
 			print; \
-	}' app/.env.development.local.example > app/.env.development.local
+	}' $(APP_DIR)/.env.development.local.example > $(APP_DIR)/.env.development.local
 
 install:
-	cd app && npm install
+	cd $(APP_DIR) && npm install
 
 build:
-	cd app && npm run build
+	cd $(APP_DIR) && npm run build
 
 test:
-	cd app && npm test
+	cd $(APP_DIR) && npm test
 
 dev:
-	cd app && npm run dev
+	cd $(APP_DIR) && npm run dev
 
 vercel-install:
 	npm install --global vercel

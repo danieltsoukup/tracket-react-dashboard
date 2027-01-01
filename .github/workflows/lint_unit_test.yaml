@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
   workflow_call:
 
+env:
+  APP_DIR: frontend
+
 jobs:
   Lint-Unit-Test:
     runs-on: ubuntu-latest
@@ -14,11 +17,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Lint
         run: |
-          cd app
+          cd "$APP_DIR"
           npm install
           npm run lint
       - name: Unit Test
         run: |
-          cd app
+          cd "$APP_DIR"
           npm install
           npm run test

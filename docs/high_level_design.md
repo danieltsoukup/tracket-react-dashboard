@@ -118,10 +118,10 @@ location-local timestamps.
 
 The map uses Stadia Maps' Alidade Smooth tiles with OpenMapTiles and
 OpenStreetMap attribution. A local `VITE_STADIA_API_KEY` may be supplied in
-`app/.env.development.local` for development; the key is only added to tile
+`frontend/.env.development.local` for development; the key is only added to tile
 requests in development builds. The example environment file is
-`app/.env.development.local.example`.
+`frontend/.env.development.local.example`.
 
 Vercel configuration and deployment workflows are in the repository. The
-application itself is under `app/`; see [Developer Notes](./DEV-README.md) for
+application itself is under `frontend/`; see [Developer Notes](./DEV-README.md) for
 local development, validation, and deployment commands.

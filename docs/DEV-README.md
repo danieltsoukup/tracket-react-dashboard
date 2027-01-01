@@ -25,7 +25,7 @@ root:
 make setup
 ```
 
-This creates `app/.env.development.local` from the example, installs the app
+This creates `frontend/.env.development.local` from the example, installs the app
 dependencies and Vercel CLI, then starts the interactive Vercel login. The
 steps can also be run separately with `make setup-env`, `make install`,
 `make vercel-install`, and `make vercel-login`.
