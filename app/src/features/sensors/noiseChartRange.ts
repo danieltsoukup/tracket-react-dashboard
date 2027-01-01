@@ -1,3 +1,5 @@
+import type { NoiseGranularity } from './sensors.api.ts'
+
 export type NoiseChartDateRange = {
   start: string
   end: string
@@ -32,6 +34,13 @@ export function isNoiseRangeLongerThanTwoWeeks(range: NoiseChartDateRange): bool
   return Number.isFinite(startTime) &&
     Number.isFinite(endTime) &&
     endTime - startTime > TWO_WEEKS_IN_MILLISECONDS
+}
+
+export function isNoiseRangeAllowedForGranularity(
+  range: NoiseChartDateRange,
+  granularity: NoiseGranularity,
+): boolean {
+  return granularity !== 'raw' || !isNoiseRangeLongerThanTwoWeeks(range)
 }
 
 export function noiseChartRangeReducer(

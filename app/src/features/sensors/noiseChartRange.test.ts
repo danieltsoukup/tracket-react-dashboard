@@ -1,9 +1,26 @@
 import { describe, expect, it } from 'vitest'
 import {
   initialNoiseChartRangeState,
+  isNoiseRangeAllowedForGranularity,
   isNoiseRangeLongerThanTwoWeeks,
   noiseChartRangeReducer,
 } from './noiseChartRange.ts'
+
+describe('isNoiseRangeAllowedForGranularity', () => {
+  it('rejects long ranges for raw measurements', () => {
+    expect(isNoiseRangeAllowedForGranularity(
+      { start: '2026-09-01', end: '2026-09-16' },
+      'raw',
+    )).toBe(false)
+  })
+
+  it('allows long ranges for hourly measurements', () => {
+    expect(isNoiseRangeAllowedForGranularity(
+      { start: '2026-09-01', end: '2026-09-16' },
+      'hourly',
+    )).toBe(true)
+  })
+})
 
 describe('isNoiseRangeLongerThanTwoWeeks', () => {
   it('allows a range shorter than two weeks', () => {

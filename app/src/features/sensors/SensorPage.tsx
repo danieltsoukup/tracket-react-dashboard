@@ -21,7 +21,7 @@ import { getNoiseRequestKey, shouldShowInitialSensorLoading } from './sensorPage
 import { getSensorLocalDate, shiftSensorLocalDate, toSensorLocalTimestamp } from '../../utils/sensorLocalTime.ts'
 import { dayNightIcons } from '../config.ts'
 import { NoiseInfoDialog, WHOReference } from '../infoModal.tsx'
-import { isNoiseRangeLongerThanTwoWeeks } from './noiseChartRange.ts'
+import { isNoiseRangeAllowedForGranularity } from './noiseChartRange.ts'
 
 type LocationResult =
   | { sensorId: number; location: Location; error: null }
@@ -312,12 +312,21 @@ function SensorPage() {
   const profileDateRange = formatProfileDateRange(profileMeasurements)
 
   function handleGranularityChange(nextGranularity: NoiseGranularity) {
-    if (nextGranularity === 'raw' && isNoiseRangeLongerThanTwoWeeks(selectedNoiseRange)) {
+    if (!isNoiseRangeAllowedForGranularity(selectedNoiseRange, nextGranularity)) {
       setIsRawRangeWarningOpen(true)
       return
     }
 
     setGranularity(nextGranularity)
+  }
+
+  function handleLoadRange() {
+    if (!isNoiseRangeAllowedForGranularity(selectedNoiseRange, granularity)) {
+      setIsRawRangeWarningOpen(true)
+      return
+    }
+
+    dispatchNoiseChartRange({ type: 'load' })
   }
 
   return (
@@ -423,7 +432,7 @@ function SensorPage() {
                   )}
                   onStartChange={(value) => dispatchNoiseChartRange({ type: 'select-start', value })}
                   onEndChange={(value) => dispatchNoiseChartRange({ type: 'select-end', value })}
-                  onLoadRange={() => dispatchNoiseChartRange({ type: 'load' })}
+                  onLoadRange={handleLoadRange}
                   onGranularityChange={handleGranularityChange}
                 />
               </SensorPanel>
