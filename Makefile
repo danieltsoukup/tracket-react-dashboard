@@ -1,4 +1,4 @@
-.PHONY: setup setup-env install vercel-install vercel-login
+.PHONY: setup setup-env install build test dev vercel-install vercel-login
 
 setup: setup-env install vercel-login
 
@@ -16,6 +16,15 @@ setup-env:
 
 install:
 	cd app && npm install
+
+build:
+	cd app && npm run build
+
+test:
+	cd app && npm test
+
+dev:
+	cd app && npm run dev
 
 vercel-install:
 	npm install --global vercel
