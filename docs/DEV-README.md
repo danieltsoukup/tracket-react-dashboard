@@ -16,6 +16,20 @@ npm run lint
 npm run build
 ```
 
+## Set Up a GitHub Codespace
+
+Set `STADIA_API_KEY` in the Codespace environment, then run from the repository
+root:
+
+```bash
+make setup
+```
+
+This creates `app/.env.development.local` from the example, installs the app
+dependencies and Vercel CLI, then starts the interactive Vercel login. The
+steps can also be run separately with `make setup-env`, `make install`,
+`make vercel-install`, and `make vercel-login`.
+
 ## Deploy to Vercel
 
 Install the CLI:
