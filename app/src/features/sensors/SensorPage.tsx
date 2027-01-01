@@ -20,7 +20,8 @@ import { SensorPanel } from './SensorPanel.tsx'
 import { getNoiseRequestKey, shouldShowInitialSensorLoading } from './sensorPageLoading.ts'
 import { getSensorLocalDate, shiftSensorLocalDate, toSensorLocalTimestamp } from '../../utils/sensorLocalTime.ts'
 import { dayNightIcons } from '../config.ts'
-import { WHOReference } from '../infoModal.tsx'
+import { NoiseInfoDialog, WHOReference } from '../infoModal.tsx'
+import { isNoiseRangeLongerThanTwoWeeks } from './noiseChartRange.ts'
 
 type LocationResult =
   | { sensorId: number; location: Location; error: null }
@@ -45,6 +46,7 @@ function SensorPage() {
   const [hourlyMeasurements, setHourlyMeasurements] = useState<NoiseMeasurement[]>([])
   const [profileMeasurements, setProfileMeasurements] = useState<NoiseMeasurement[]>([])
   const [granularity, setGranularity] = useState<NoiseGranularity>('hourly')
+  const [isRawRangeWarningOpen, setIsRawRangeWarningOpen] = useState(false)
   const [noiseChartRange, dispatchNoiseChartRange] = useReducer(
     noiseChartRangeReducer,
     initialNoiseChartRangeState,
@@ -309,6 +311,15 @@ function SensorPage() {
         : 'Unknown'
   const profileDateRange = formatProfileDateRange(profileMeasurements)
 
+  function handleGranularityChange(nextGranularity: NoiseGranularity) {
+    if (nextGranularity === 'raw' && isNoiseRangeLongerThanTwoWeeks(selectedNoiseRange)) {
+      setIsRawRangeWarningOpen(true)
+      return
+    }
+
+    setGranularity(nextGranularity)
+  }
+
   return (
     <main className="sensor-page">
       <header className="sensor-header">
@@ -413,13 +424,19 @@ function SensorPage() {
                   onStartChange={(value) => dispatchNoiseChartRange({ type: 'select-start', value })}
                   onEndChange={(value) => dispatchNoiseChartRange({ type: 'select-end', value })}
                   onLoadRange={() => dispatchNoiseChartRange({ type: 'load' })}
-                  onGranularityChange={setGranularity}
+                  onGranularityChange={handleGranularityChange}
                 />
               </SensorPanel>
             </>
           </>
         )}
       </section>
+      <NoiseInfoDialog
+        isOpen={isRawRangeWarningOpen}
+        onClose={() => setIsRawRangeWarningOpen(false)}
+        title="Select a shorter range"
+        content={<p>Raw measurements are available for ranges of up to two weeks. Select a shorter date range to switch to raw view.</p>}
+      />
     </main>
   )
 }

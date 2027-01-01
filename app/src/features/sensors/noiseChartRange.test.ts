@@ -1,5 +1,23 @@
 import { describe, expect, it } from 'vitest'
-import { initialNoiseChartRangeState, noiseChartRangeReducer } from './noiseChartRange.ts'
+import {
+  initialNoiseChartRangeState,
+  isNoiseRangeLongerThanTwoWeeks,
+  noiseChartRangeReducer,
+} from './noiseChartRange.ts'
+
+describe('isNoiseRangeLongerThanTwoWeeks', () => {
+  it('allows a range shorter than two weeks', () => {
+    expect(isNoiseRangeLongerThanTwoWeeks({ start: '2026-09-01', end: '2026-09-14' })).toBe(false)
+  })
+
+  it('allows a range of exactly two weeks', () => {
+    expect(isNoiseRangeLongerThanTwoWeeks({ start: '2026-09-01', end: '2026-09-15' })).toBe(false)
+  })
+
+  it('rejects a range longer than two weeks', () => {
+    expect(isNoiseRangeLongerThanTwoWeeks({ start: '2026-09-01', end: '2026-09-16' })).toBe(true)
+  })
+})
 
 describe('noiseChartRangeReducer', () => {
   it('keeps selected dates separate until loading applies the complete range', () => {

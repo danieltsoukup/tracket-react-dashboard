@@ -14,9 +14,24 @@ type NoiseChartRangeAction =
   | { type: 'select-end'; value: string }
   | { type: 'load' }
 
+const TWO_WEEKS_IN_MILLISECONDS = 14 * 24 * 60 * 60 * 1000
+
 export const initialNoiseChartRangeState: NoiseChartRangeState = {
   selected: { start: '', end: '' },
   applied: { start: '', end: '' },
+}
+
+export function isNoiseRangeLongerThanTwoWeeks(range: NoiseChartDateRange): boolean {
+  if (!range.start || !range.end) {
+    return false
+  }
+
+  const startTime = Date.parse(`${range.start}T00:00:00Z`)
+  const endTime = Date.parse(`${range.end}T00:00:00Z`)
+
+  return Number.isFinite(startTime) &&
+    Number.isFinite(endTime) &&
+    endTime - startTime > TWO_WEEKS_IN_MILLISECONDS
 }
 
 export function noiseChartRangeReducer(
