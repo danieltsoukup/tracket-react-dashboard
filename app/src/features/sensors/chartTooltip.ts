@@ -8,6 +8,13 @@ import { dayNightIcons } from '../config.ts'
 
 export type TimeOfDayIcon = (typeof dayNightIcons)[keyof typeof dayNightIcons]
 
+export function isPointerOutsideChart(
+  chart: Pick<HTMLElement, 'contains'>,
+  target: EventTarget | null,
+): boolean {
+  return target === null || !chart.contains(target as Node)
+}
+
 export function getTimeOfDayIcon(timestamp: string): TimeOfDayIcon | undefined {
   const hour = getSensorLocalHour(timestamp)
 

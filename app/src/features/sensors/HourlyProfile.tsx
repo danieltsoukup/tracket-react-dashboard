@@ -14,7 +14,7 @@ import {
   hourlyProfileHoverGuideShapeIndex,
 } from './hourlyProfileChart.ts'
 import { dayNightIcons } from '../config.ts'
-import { getTimeOfDayIcon } from './chartTooltip.ts'
+import { getTimeOfDayIcon, isPointerOutsideChart } from './chartTooltip.ts'
 import type { TimeOfDayIcon } from './chartTooltip.ts'
 import { getReadingHealth } from '../locations/locations.config.ts'
 import type { LocationHealth } from '../locations/locations.config.ts'
@@ -174,10 +174,17 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
       setTooltip(null)
       hideHourGuide()
     }
+    const handleOutsidePointerDown = (event: PointerEvent) => {
+      if (isPointerOutsideChart(chart, event.target)) {
+        setTooltip(null)
+        hideHourGuide()
+      }
+    }
 
     chart.addEventListener('touchstart', handleTouchStart, { passive: true })
     chart.addEventListener('mousemove', handleMouseMove)
     chart.addEventListener('mouseleave', handlePointerLeave)
+    document.addEventListener('pointerdown', handleOutsidePointerDown)
 
     void Plotly.newPlot(chart, plot.data, plot.layout, {
       responsive: true,
@@ -203,6 +210,7 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
       chart.removeEventListener('touchstart', handleTouchStart)
       chart.removeEventListener('mousemove', handleMouseMove)
       chart.removeEventListener('mouseleave', handlePointerLeave)
+      document.removeEventListener('pointerdown', handleOutsidePointerDown)
 
       if (generation === plotGenerationRef.current) {
         const plotElement = plotElementRef.current

@@ -22,7 +22,7 @@ import {
 } from '../locations/locations.config.ts'
 import { formatSensorTimestamp } from '../../utils/sensorLocalTime.ts'
 import { chartColors, chartFont } from '../config.ts'
-import { getTimeOfDayIcon } from './chartTooltip.ts'
+import { getTimeOfDayIcon, isPointerOutsideChart } from './chartTooltip.ts'
 import type { ChartTooltip } from './chartTooltip.ts'
 
 type NoiseChartProps = {
@@ -424,6 +424,11 @@ export function NoiseChart({
         setTooltip(null)
       }
     }
+    const handleOutsidePointerDown = (event: PointerEvent) => {
+      if (isPointerOutsideChart(chart, event.target)) {
+        setTooltip(null)
+      }
+    }
     const handleRelayout = () => {
       if (relayoutFrame !== null) {
         cancelAnimationFrame(relayoutFrame)
@@ -456,6 +461,7 @@ export function NoiseChart({
     })
     chart.addEventListener('touchstart', handleTouchStart, { passive: true })
     chart.addEventListener('mousemove', handleMouseMove)
+    document.addEventListener('pointerdown', handleOutsidePointerDown)
 
     return () => {
       plot.removeAllListeners('plotly_hover')
@@ -464,6 +470,7 @@ export function NoiseChart({
       plot.removeAllListeners('plotly_relayout')
       chart.removeEventListener('touchstart', handleTouchStart)
       chart.removeEventListener('mousemove', handleMouseMove)
+      document.removeEventListener('pointerdown', handleOutsidePointerDown)
       if (relayoutFrame !== null) {
         cancelAnimationFrame(relayoutFrame)
       }
