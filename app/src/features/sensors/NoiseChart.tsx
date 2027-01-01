@@ -36,8 +36,12 @@ type NoiseChartProps = {
   annotationError: string | null
   start: string
   end: string
+  selectedStart: string
+  selectedEnd: string
+  canLoadSelectedRange: boolean
   onStartChange: (value: string) => void
   onEndChange: (value: string) => void
+  onLoadRange: () => void
   onGranularityChange: (granularity: NoiseGranularity) => void
 }
 
@@ -75,8 +79,12 @@ export function NoiseChart({
   annotationError,
   start,
   end,
+  selectedStart,
+  selectedEnd,
+  canLoadSelectedRange,
   onStartChange,
   onEndChange,
+  onLoadRange,
   onGranularityChange,
 }: NoiseChartProps) {
   const chartRef = useRef<HTMLDivElement | null>(null)
@@ -523,8 +531,8 @@ export function NoiseChart({
           <label className="noise-chart-range__field">
             <input
               type="date"
-              value={start}
-              max={end || undefined}
+              value={selectedStart}
+              max={selectedEnd || undefined}
               onKeyDown={preventDateTyping}
               onBeforeInput={(event) => event.preventDefault()}
               onPaste={(event) => event.preventDefault()}
@@ -534,14 +542,22 @@ export function NoiseChart({
           <label className="noise-chart-range__field">
             <input
               type="date"
-              value={end}
-              min={start || undefined}
+              value={selectedEnd}
+              min={selectedStart || undefined}
               onKeyDown={preventDateTyping}
               onBeforeInput={(event) => event.preventDefault()}
               onPaste={(event) => event.preventDefault()}
               onChange={(event) => onEndChange(event.target.value)}
             />
           </label>
+          <button
+            type="button"
+            className="noise-chart-download"
+            onClick={onLoadRange}
+            disabled={!canLoadSelectedRange}
+          >
+            Load
+          </button>
         </div>
         <div className="noise-chart-toolbar-actions">
           <div className="noise-chart-toggle" role="group" aria-label="Measurement granularity">

@@ -2,7 +2,7 @@
  * @file SensorPage.tsx
  * @description Page for displaying sensor details.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { fetchLocation } from '../locations/locations.api.ts'
 import { getLocationHealth, getLocationIcon, isLocationActive } from '../locations/locations.config.ts'
@@ -14,6 +14,7 @@ import { HourlyProfile } from './HourlyProfile.tsx'
 import { formatProfileDateRange } from './hourlyProfileDate.ts'
 import { NoiseChart } from './NoiseChart.tsx'
 import { prepareNoiseChartData, type NoiseChartData } from './noiseChartData.ts'
+import { initialNoiseChartRangeState, noiseChartRangeReducer } from './noiseChartRange.ts'
 import { SensorLocationMap } from './SensorLocationMap.tsx'
 import { SensorPanel } from './SensorPanel.tsx'
 import { getNoiseRequestKey, shouldShowInitialSensorLoading } from './sensorPageLoading.ts'
@@ -44,8 +45,11 @@ function SensorPage() {
   const [hourlyMeasurements, setHourlyMeasurements] = useState<NoiseMeasurement[]>([])
   const [profileMeasurements, setProfileMeasurements] = useState<NoiseMeasurement[]>([])
   const [granularity, setGranularity] = useState<NoiseGranularity>('hourly')
-  const [chartStart, setChartStart] = useState('')
-  const [chartEnd, setChartEnd] = useState('')
+  const [noiseChartRange, dispatchNoiseChartRange] = useReducer(
+    noiseChartRangeReducer,
+    initialNoiseChartRangeState,
+  )
+  const { selected: selectedNoiseRange, applied: appliedNoiseRange } = noiseChartRange
   const [isNoiseRequestLoading, setIsNoiseRequestLoading] = useState(false)
   const [noiseDataSensorId, setNoiseDataSensorId] = useState<number | null>(null)
   const [failedNoiseSensorId, setFailedNoiseSensorId] = useState<number | null>(null)
@@ -66,10 +70,15 @@ function SensorPage() {
     : currentLocationResult?.error ?? null
   const isLocationLoading = hasValidSensorId && currentLocationResult === null
   const hasCurrentLocation = location?.id === parsedSensorId
-  const hasValidNoiseRange = Boolean(chartStart && chartEnd && chartStart <= chartEnd)
+  const hasValidNoiseRange = Boolean(
+    appliedNoiseRange.start && appliedNoiseRange.end && appliedNoiseRange.start <= appliedNoiseRange.end,
+  )
+  const hasValidSelectedNoiseRange = Boolean(
+    selectedNoiseRange.start && selectedNoiseRange.end && selectedNoiseRange.start <= selectedNoiseRange.end,
+  )
   const isNoiseLoading = hasValidNoiseRange && isNoiseRequestLoading
   const annotationTimeRange = hasCurrentLocation && location && hasValidNoiseRange
-    ? getAnnotationTimeRange(chartStart, chartEnd, location.latestTimestamp)
+    ? getAnnotationTimeRange(appliedNoiseRange.start, appliedNoiseRange.end, location.latestTimestamp)
     : null
   const annotationRequestKey = annotationTimeRange?.startTime && annotationTimeRange.endTime
     ? `${parsedSensorId}:${annotationTimeRange.startTime}:${annotationTimeRange.endTime}`
@@ -122,8 +131,13 @@ function SensorPage() {
           },
           error: null,
         })
-        setChartEnd(getSensorLocalDate(loadedLocation.latestTimestamp))
-        setChartStart(shiftSensorLocalDate(loadedLocation.latestTimestamp, -7))
+        dispatchNoiseChartRange({
+          type: 'initialize',
+          range: {
+            start: shiftSensorLocalDate(loadedLocation.latestTimestamp, -7),
+            end: getSensorLocalDate(loadedLocation.latestTimestamp),
+          },
+        })
       })
       .catch((loadError: unknown) => {
         if (!isCurrentRequest || (loadError instanceof DOMException && loadError.name === 'AbortError')) {
@@ -146,7 +160,7 @@ function SensorPage() {
   useEffect(() => {
     /**
      * Fetch the sensor noise measurements when the component mounts or 
-     * when the sensorId, chartStart, chartEnd, or granularity changes.
+     * when the sensorId, applied date range, or granularity changes.
      */
     if (!hasValidSensorId || !location || location.id !== parsedSensorId) {
       return
@@ -158,12 +172,12 @@ function SensorPage() {
 
     const controller = new AbortController()
     let isCurrentRequest = true
-    const start = toSensorLocalTimestamp(chartStart, '00:00:00', location.latestTimestamp)
-    const end = toSensorLocalTimestamp(chartEnd, '23:59:00', location.latestTimestamp)
+    const start = toSensorLocalTimestamp(appliedNoiseRange.start, '00:00:00', location.latestTimestamp)
+    const end = toSensorLocalTimestamp(appliedNoiseRange.end, '23:59:00', location.latestTimestamp)
     const cacheKey = getNoiseRequestKey(parsedSensorId, location.latestTimestamp, granularity, start, end)
     const isDefaultHourlyRange = granularity === 'hourly' &&
-      chartStart === shiftSensorLocalDate(location.latestTimestamp, -7) &&
-      chartEnd === getSensorLocalDate(location.latestTimestamp)
+      appliedNoiseRange.start === shiftSensorLocalDate(location.latestTimestamp, -7) &&
+      appliedNoiseRange.end === getSensorLocalDate(location.latestTimestamp)
     const cachedMeasurements = measurementsCache.current.get(cacheKey)
 
     if (cachedMeasurements) {
@@ -222,12 +236,12 @@ function SensorPage() {
       isCurrentRequest = false
       controller.abort()
     }
-  }, [chartEnd, chartStart, granularity, hasValidNoiseRange, hasValidSensorId, location, parsedSensorId])
+  }, [appliedNoiseRange, granularity, hasValidNoiseRange, hasValidSensorId, location, parsedSensorId])
 
   useEffect(() => {
     /**
      * Fetch the sensor annotations when the component mounts or 
-     * when the sensorId, chartStart, or chartEnd changes.
+     * when the sensorId or applied date range changes.
      */
     if (!hasValidSensorId || !location || location.id !== parsedSensorId) {
       return
@@ -237,7 +251,11 @@ function SensorPage() {
       return
     }
 
-    const { startTime, endTime } = getAnnotationTimeRange(chartStart, chartEnd, location.latestTimestamp)
+    const { startTime, endTime } = getAnnotationTimeRange(
+      appliedNoiseRange.start,
+      appliedNoiseRange.end,
+      location.latestTimestamp,
+    )
 
     if (!startTime || !endTime) {
       console.error('Unable to determine the annotation time range.')
@@ -276,7 +294,7 @@ function SensorPage() {
       isCurrentRequest = false
       controller.abort()
     }
-  }, [chartEnd, chartStart, hasValidNoiseRange, hasValidSensorId, location, parsedSensorId])
+  }, [appliedNoiseRange, hasValidNoiseRange, hasValidSensorId, location, parsedSensorId])
 
   const latestHourlyMeasurement = [...hourlyMeasurements].sort((first, second) => first.timestamp.localeCompare(second.timestamp)).at(-1)
   const sensorHealth = location && latestHourlyMeasurement
@@ -360,7 +378,7 @@ function SensorPage() {
                       Explore this sensor&apos;s noise measurements over a selected date range.
                     </p>
                     <p>
-                      You can swap between hourly aggregates and the raw measurements - we recommend loading a shorter date range for raw measurements to avoid long load times. Use the date fields to change the displayed period; annotations, when available, appear below the chart.
+                      You can swap between hourly aggregates and the raw measurements - we recommend loading a shorter date range for raw measurements to avoid long load times. Choose both dates, then select Load to update the chart and annotations.
                     </p>
                     <p>
                       The dashed lines mark the WHO outdoor noise health limits. The cards below the chart show the maximum recorded value and the percentage of measurements above each limit:
@@ -384,10 +402,17 @@ function SensorPage() {
                   annotations={annotations}
                   areAnnotationsLoading={areAnnotationsLoading}
                   annotationError={annotationError}
-                  start={chartStart}
-                  end={chartEnd}
-                  onStartChange={setChartStart}
-                  onEndChange={setChartEnd}
+                  start={appliedNoiseRange.start}
+                  end={appliedNoiseRange.end}
+                  selectedStart={selectedNoiseRange.start}
+                  selectedEnd={selectedNoiseRange.end}
+                  canLoadSelectedRange={hasValidSelectedNoiseRange && (
+                    selectedNoiseRange.start !== appliedNoiseRange.start ||
+                    selectedNoiseRange.end !== appliedNoiseRange.end
+                  )}
+                  onStartChange={(value) => dispatchNoiseChartRange({ type: 'select-start', value })}
+                  onEndChange={(value) => dispatchNoiseChartRange({ type: 'select-end', value })}
+                  onLoadRange={() => dispatchNoiseChartRange({ type: 'load' })}
                   onGranularityChange={setGranularity}
                 />
               </SensorPanel>
