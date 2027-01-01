@@ -2,9 +2,11 @@ name: Checks & Preview Deployment
 
 on:
   push:
-    ignore:
+    branches-ignore:
       - main
-      
+    paths:
+      - app/**
+
 permissions:
   actions: read
   contents: read
