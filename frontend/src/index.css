@@ -729,6 +729,11 @@ body {
     margin: 32px 0;
   }
 
+  .environmental-noise__impact-card--flipped .environmental-noise__impact-card-back {
+    position: relative;
+    inset: auto;
+  }
+
   .noise-chart-fact {
     width: 100%;
   }
