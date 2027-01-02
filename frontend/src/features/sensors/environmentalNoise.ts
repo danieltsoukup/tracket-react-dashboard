@@ -8,11 +8,11 @@ export const environmentalNoiseFacts = [
     description: 'of more than 30,000 European survey participants reported noise problems near their home',
   },
   {
-    value: '48 000',
+    value: '48,000',
     description: 'new cases of ischaemic heart disease each year linked to environmental noise from road traffic, railways, aircraft and industry',
   },
   {
-    value: '12 000',
+    value: '12,000',
     description: 'premature deaths each year linked to environmental noise from road traffic, railways, aircraft and industry',
   },
 ] as const

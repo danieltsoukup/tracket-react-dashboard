@@ -10,8 +10,8 @@ describe('environmental noise information', () => {
     expect(environmentalNoiseFacts.map((fact) => fact.value)).toEqual([
       '1 million',
       '32%',
-      '48 000',
-      '12 000',
+      '48,000',
+      '12,000',
     ])
   })
 

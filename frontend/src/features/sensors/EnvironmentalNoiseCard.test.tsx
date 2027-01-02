@@ -20,8 +20,8 @@ describe('EnvironmentalNoiseCard', () => {
   it('renders the two new environmental noise facts', () => {
     const markup = renderEnvironmentalNoiseCard()
 
-    expect(markup).toContain('48 000')
-    expect(markup).toContain('12 000')
+    expect(markup).toContain('48,000')
+    expect(markup).toContain('12,000')
     expect([...markup.matchAll(/class="noise-chart-fact"/g)]).toHaveLength(4)
   })
 
