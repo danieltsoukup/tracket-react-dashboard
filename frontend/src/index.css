@@ -573,6 +573,89 @@ body {
   margin: 18px 0 18px;
 }
 
+.environmental-noise__impacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.environmental-noise__impact-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 176px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 16px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  perspective: 1000px;
+}
+
+.environmental-noise__impact-card-inner {
+  position: relative;
+  display: block;
+  min-height: 176px;
+  border-radius: 16px;
+  transform-style: preserve-3d;
+  transition: transform 550ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.environmental-noise__impact-card--flipped .environmental-noise__impact-card-inner {
+  transform: rotateY(180deg);
+}
+
+.environmental-noise__impact-card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 20px;
+  background: rgb(var(--rgb-page-surface));
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  backface-visibility: hidden;
+  text-align: center;
+}
+
+.environmental-noise__impact-card-front {
+  gap: 12px;
+}
+
+.environmental-noise__impact-card-title {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.environmental-noise__impact-card-icon {
+  color: rgb(var(--rgb-muted));
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.environmental-noise__impact-card-back {
+  transform: rotateY(180deg);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.environmental-noise__impact-card:hover .environmental-noise__impact-card-face,
+.environmental-noise__impact-card:focus-visible .environmental-noise__impact-card-face {
+  border-color: rgb(var(--rgb-primary));
+  box-shadow: 0 4px 14px rgb(var(--rgb-text) / 10%);
+}
+
+.environmental-noise__impact-card:focus-visible {
+  outline: 3px solid rgb(var(--rgb-primary) / 45%);
+  outline-offset: 3px;
+}
+
 .environmental-noise__references {
   display: grid;
   gap: 8px;
@@ -629,7 +712,8 @@ body {
   }
 
   .environmental-noise__overview,
-  .environmental-noise__facts {
+  .environmental-noise__facts,
+  .environmental-noise__impacts {
     grid-template-columns: 1fr;
   }
 
@@ -639,6 +723,12 @@ body {
 
   .noise-chart-fact {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .environmental-noise__impact-card-inner {
+    transition-duration: 0.01ms;
   }
 }
 

@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { SensorPanel } from './SensorPanel.tsx'
 import { NoiseFactCard } from './NoiseFactCard.tsx'
 import { dayNightIcons } from '../config.ts'
 import {
   environmentalNoiseFacts,
+  environmentalNoiseImpacts,
   environmentalNoiseReferences,
 } from './environmentalNoise.ts'
 
@@ -41,6 +43,11 @@ export function EnvironmentalNoiseCard() {
             />
           ))}
         </div>
+        <div className="environmental-noise__impacts" aria-label="Health effects of noise">
+          {environmentalNoiseImpacts.map((impact) => (
+            <EnvironmentalNoiseImpactCard key={impact.title} impact={impact} />
+          ))}
+        </div>
         <div className="environmental-noise__references" aria-label="Environmental noise references">
           {environmentalNoiseReferences.map((reference, index) => (
             <a
@@ -57,5 +64,35 @@ export function EnvironmentalNoiseCard() {
         </div>
       </div>
     </SensorPanel>
+  )
+}
+
+function EnvironmentalNoiseImpactCard({
+  impact,
+}: {
+  impact: (typeof environmentalNoiseImpacts)[number]
+}) {
+  const [isFlipped, setIsFlipped] = useState(false)
+
+  return (
+    <button
+      className={`environmental-noise__impact-card${isFlipped ? ' environmental-noise__impact-card--flipped' : ''}`}
+      type="button"
+      aria-label={impact.title}
+      aria-expanded={isFlipped}
+      onClick={() => setIsFlipped((flipped) => !flipped)}
+    >
+      <span className="environmental-noise__impact-card-inner">
+        <span className="environmental-noise__impact-card-face environmental-noise__impact-card-front" aria-hidden={isFlipped}>
+          <span className="environmental-noise__impact-card-title">{impact.title}</span>
+          <span className="environmental-noise__impact-card-icon material-symbols-outlined" aria-hidden="true">
+            {impact.icon}
+          </span>
+        </span>
+        <span className="environmental-noise__impact-card-face environmental-noise__impact-card-back" aria-hidden={!isFlipped}>
+          {impact.description}
+        </span>
+      </span>
+    </button>
   )
 }
