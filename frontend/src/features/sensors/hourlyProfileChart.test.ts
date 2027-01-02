@@ -80,7 +80,7 @@ describe('hourly profile Plotly chart', () => {
     })
   })
 
-  it('starts the y-axis at the lowest value in the selected series', () => {
+  it('pads the y-axis five units beyond the selected series min and max', () => {
     const profile = [createProfilePoint(8, {
       meanValues: [40, 50],
       count: 2,
@@ -88,7 +88,18 @@ describe('hourly profile Plotly chart', () => {
 
     const plot = createHourlyProfilePlot(profile)
 
-    expect(plot.layout.yaxis?.range).toEqual([40, 50])
+    expect(plot.layout.yaxis?.range).toEqual([35, 55])
+  })
+
+  it('pads both sides of the y-axis when the selected series has a constant value', () => {
+    const profile = [createProfilePoint(8, {
+      meanValues: [40, 40],
+      count: 2,
+    })]
+
+    const plot = createHourlyProfilePlot(profile)
+
+    expect(plot.layout.yaxis?.range).toEqual([35, 45])
   })
 
   it('uses the noise-history axis font, units, and matching horizontal margins', () => {

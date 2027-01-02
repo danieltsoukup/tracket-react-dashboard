@@ -35,9 +35,9 @@ export function createHourlyProfilePlot(
     }))
     .filter((point): point is SummarizedHourlyProfilePoint => point.summary !== null)
   const values = points.flatMap(({ summary }) => [summary.min, summary.max, summary.mean])
-  const minValue = values.length > 0 ? Math.min(...values) : 30
-  const dataMax = Math.max(...values)
-  const maxValue = dataMax > minValue ? dataMax : minValue + 10
+  const axisPadding = 5
+  const minValue = values.length > 0 ? Math.min(...values) - axisPadding : 30
+  const maxValue = values.length > 0 ? Math.max(...values) + axisPadding : 40
   const hours = points.map((point) => point.hour + 0.5)
   const fullRangeX = points.flatMap((point) => [point.hour + 0.5, point.hour + 0.5, null])
   const fullRangeY = points.flatMap((point) => [point.summary.min, point.summary.max, null])
