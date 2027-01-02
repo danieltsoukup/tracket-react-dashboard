@@ -541,6 +541,7 @@ body {
 .environmental-noise__limits {
   font-size: 0.9rem;
   line-height: 1.5;
+  text-align: center;
 }
 
 .environmental-noise__limits p {
@@ -550,7 +551,8 @@ body {
 .environmental-noise__limits ul {
   display: grid;
   gap: 8px;
-  margin: 0;
+  width: fit-content;
+  margin: 0 auto;
   padding: 0;
   list-style: none;
 }
@@ -569,10 +571,6 @@ body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
   margin: 18px 0 18px;
-}
-
-.environmental-noise__facts .noise-chart-fact {
-  width: 100%;
 }
 
 .environmental-noise__references {
