@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { SensorPanel } from './SensorPanel.tsx'
 import { NoiseFactCard } from './NoiseFactCard.tsx'
 import { dayNightIcons } from '../config.ts'
@@ -11,7 +11,7 @@ import {
 export function EnvironmentalNoiseCard() {
   return (
     <SensorPanel
-      title="Impacts of environmental noise"
+      title="Environmental noise and your health"
       icon="volume_up"
       className="environmental-noise-card"
     >
@@ -73,6 +73,7 @@ function EnvironmentalNoiseImpactCard({
   impact: (typeof environmentalNoiseImpacts)[number]
 }) {
   const [isFlipped, setIsFlipped] = useState(false)
+  const descriptionId = useId()
 
   return (
     <button
@@ -80,6 +81,7 @@ function EnvironmentalNoiseImpactCard({
       type="button"
       aria-label={impact.title}
       aria-expanded={isFlipped}
+      aria-describedby={isFlipped ? descriptionId : undefined}
       onClick={() => setIsFlipped((flipped) => !flipped)}
     >
       <span className="environmental-noise__impact-card-inner">
@@ -89,7 +91,11 @@ function EnvironmentalNoiseImpactCard({
             {impact.icon}
           </span>
         </span>
-        <span className="environmental-noise__impact-card-face environmental-noise__impact-card-back" aria-hidden={!isFlipped}>
+        <span
+          className="environmental-noise__impact-card-face environmental-noise__impact-card-back"
+          id={descriptionId}
+          aria-hidden={!isFlipped}
+        >
           {impact.description}
         </span>
       </span>
