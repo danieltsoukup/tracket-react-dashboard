@@ -512,6 +512,29 @@ body {
   margin: 18px 24px 0 56px;
 }
 
+.environmental-noise__intro {
+  max-width: 800px;
+  margin: 0 24px 0 56px;
+  color: rgb(var(--rgb-text));
+  line-height: 1.6;
+}
+
+.environmental-noise__facts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+
+.environmental-noise__facts .noise-chart-fact {
+  width: 100%;
+}
+
+.environmental-noise__references {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 24px 0 56px;
+}
+
 .noise-chart-fact {
   min-width: 0;
   width: 50%;
@@ -539,6 +562,10 @@ body {
 @media (max-width: 960px) {
   .noise-chart-facts {
     --noise-chart-fact-gap: 16px;
+  }
+
+  .environmental-noise__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

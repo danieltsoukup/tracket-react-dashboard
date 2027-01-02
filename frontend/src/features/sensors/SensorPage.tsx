@@ -22,6 +22,7 @@ import { getSensorLocalDate, shiftSensorLocalDate, toSensorLocalTimestamp } from
 import { dayNightIcons } from '../config.ts'
 import { NoiseInfoDialog, WHOReference } from '../infoModal.tsx'
 import { isNoiseRangeAllowedForGranularity } from './noiseChartRange.ts'
+import { EnvironmentalNoiseCard } from './EnvironmentalNoiseCard.tsx'
 
 type LocationResult =
   | { sensorId: number; location: Location; error: null }
@@ -443,6 +444,7 @@ function SensorPage() {
                   onGranularityChange={handleGranularityChange}
                 />
               </SensorPanel>
+              <EnvironmentalNoiseCard />
             </>
           </>
         )}

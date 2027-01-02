@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { KeyboardEvent } from 'react'
 import Plotly from 'plotly.js-dist'
 import type { NoiseGranularity, NoiseMeasurement } from './sensors.api.ts'
 import type { Annotation } from './annotations.api.ts'
@@ -25,6 +25,7 @@ import { chartColors, chartFont } from '../config.ts'
 import { createPlotlyDownloadConfig } from './plotlyChartConfig.ts'
 import { getTimeOfDayIcon, isPointerOutsideChart } from './chartTooltip.ts'
 import type { ChartTooltip } from './chartTooltip.ts'
+import { NoiseFactCard } from './NoiseFactCard.tsx'
 
 type NoiseChartProps = {
   active: boolean
@@ -60,15 +61,6 @@ const tooltipDateFormatter = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
   timeStyle: 'short',
 })
-
-function NoiseFactCard({ value, description }: { value: ReactNode; description: string }) {
-  return (
-    <div className="noise-chart-fact">
-      <div className="noise-chart-fact__value">{value}</div>
-      <p className="noise-chart-fact__description">{description}</p>
-    </div>
-  )
-}
 
 export function NoiseChart({
   active,
