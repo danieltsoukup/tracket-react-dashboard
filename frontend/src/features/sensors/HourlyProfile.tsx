@@ -13,7 +13,7 @@ import {
   createHourlyProfilePlot,
   hourlyProfileHoverGuideShapeIndex,
 } from './hourlyProfileChart.ts'
-import { downloadOnlyPlotlyConfig } from './plotlyChartConfig.ts'
+import { createPlotlyDownloadConfig } from './plotlyChartConfig.ts'
 import { dayNightIcons } from '../config.ts'
 import { getTimeOfDayIcon, isPointerOutsideChart } from './chartTooltip.ts'
 import type { TimeOfDayIcon } from './chartTooltip.ts'
@@ -35,11 +35,14 @@ type HourlyProfileTooltip = {
 
 type HourlyProfileProps = {
   measurements: NoiseMeasurement[]
+  locationLabel: string
+  start: string
+  end: string
 }
 
 const metricOptions: HourlyProfileMetric[] = ['mean', 'min', 'max']
 
-export function HourlyProfile({ measurements }: HourlyProfileProps) {
+export function HourlyProfile({ measurements, locationLabel, start, end }: HourlyProfileProps) {
   const chartRef = useRef<HTMLDivElement | null>(null)
   const tooltipRef = useRef<HTMLDivElement | null>(null)
   const plotElementRef = useRef<Plotly.PlotlyHTMLElement | null>(null)
@@ -187,7 +190,12 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
     chart.addEventListener('mouseleave', handlePointerLeave)
     document.addEventListener('pointerdown', handleOutsidePointerDown)
 
-    void Plotly.newPlot(chart, plot.data, plot.layout, downloadOnlyPlotlyConfig).then((plotElement) => {
+    void Plotly.newPlot(
+      chart,
+      plot.data,
+      plot.layout,
+      createPlotlyDownloadConfig(locationLabel, 'daily_profile', start, end),
+    ).then((plotElement) => {
       if (disposed || generation !== plotGenerationRef.current) {
         return
       }
@@ -218,7 +226,7 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
         void Plotly.purge(chart)
       }
     }
-  }, [hasProfileData, plot, profile])
+  }, [end, hasProfileData, locationLabel, plot, profile, start])
 
   if (!hasProfileData) {
     return <p className="hourly-profile__empty">No hourly profile data available.</p>

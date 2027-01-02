@@ -12,13 +12,19 @@ const profileYearFormatter = new Intl.DateTimeFormat(undefined, {
   timeZone: 'UTC',
 })
 
-export function formatProfileDateRange(measurements: NoiseMeasurement[]) {
+export function getProfileDateRange(measurements: NoiseMeasurement[]) {
   const dates = measurements
     .map((measurement) => getSensorLocalDate(measurement.timestamp))
     .filter(Boolean)
     .sort()
-  const startDate = dates[0]
-  const endDate = dates.at(-1)
+  return {
+    start: dates[0] ?? '',
+    end: dates.at(-1) ?? '',
+  }
+}
+
+export function formatProfileDateRange(measurements: NoiseMeasurement[]) {
+  const { start: startDate, end: endDate } = getProfileDateRange(measurements)
 
   if (!startDate || !endDate) {
     return ''

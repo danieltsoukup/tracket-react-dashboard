@@ -302,6 +302,11 @@ body {
   border-radius: 25px;
 }
 
+.hourly-profile-chart .modebar-container,
+.noise-chart .modebar-container {
+  right: 16px !important;
+}
+
 .hourly-profile__accessible-controls {
   position: absolute;
   width: 1px;

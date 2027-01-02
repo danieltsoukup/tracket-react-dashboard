@@ -22,12 +22,13 @@ import {
 } from '../locations/locations.config.ts'
 import { formatSensorTimestamp } from '../../utils/sensorLocalTime.ts'
 import { chartColors, chartFont } from '../config.ts'
-import { downloadOnlyPlotlyConfig } from './plotlyChartConfig.ts'
+import { createPlotlyDownloadConfig } from './plotlyChartConfig.ts'
 import { getTimeOfDayIcon, isPointerOutsideChart } from './chartTooltip.ts'
 import type { ChartTooltip } from './chartTooltip.ts'
 
 type NoiseChartProps = {
   active: boolean
+  locationLabel: string
   measurements: NoiseMeasurement[]
   chartData: NoiseChartData
   granularity: NoiseGranularity
@@ -71,6 +72,7 @@ function NoiseFactCard({ value, description }: { value: ReactNode; description: 
 
 export function NoiseChart({
   active,
+  locationLabel,
   measurements,
   chartData,
   granularity,
@@ -462,7 +464,12 @@ export function NoiseChart({
       })
     }
 
-    void Plotly.newPlot(chart, traces, layout, downloadOnlyPlotlyConfig).then(() => {
+    void Plotly.newPlot(
+      chart,
+      traces,
+      layout,
+      createPlotlyDownloadConfig(locationLabel, 'noise_history', start, end),
+    ).then(() => {
       plot.on('plotly_hover', handleHover)
       plot.on('plotly_click', handleClick)
       plot.on('plotly_unhover', handleUnhover)
@@ -487,7 +494,7 @@ export function NoiseChart({
       getChartIndicatorLayoutRef.current = null
       void Plotly.purge(chart)
     }
-  }, [active, chartData, chartRangeData, granularity, measurements, start, end])
+  }, [active, chartData, chartRangeData, granularity, locationLabel, measurements, start, end])
 
   function showTimelineTooltip(interval: AnnotationTimelineInterval, clientX?: number, includeOverlaps = false) {
     const timeline = timelineRef.current

@@ -11,7 +11,7 @@ import { fetchSensorNoise, type NoiseGranularity, type NoiseMeasurement } from '
 import { fetchSensorAnnotations, type Annotation } from './annotations.api.ts'
 import { LatestNoiseReading } from './LatestNoiseReading.tsx'
 import { HourlyProfile } from './HourlyProfile.tsx'
-import { formatProfileDateRange } from './hourlyProfileDate.ts'
+import { formatProfileDateRange, getProfileDateRange } from './hourlyProfileDate.ts'
 import { NoiseChart } from './NoiseChart.tsx'
 import { prepareNoiseChartData, type NoiseChartData } from './noiseChartData.ts'
 import { initialNoiseChartRangeState, noiseChartRangeReducer } from './noiseChartRange.ts'
@@ -310,6 +310,7 @@ function SensorPage() {
         ? 'Moderate'
         : 'Unknown'
   const profileDateRange = formatProfileDateRange(profileMeasurements)
+  const profileDateBounds = getProfileDateRange(profileMeasurements)
 
   function handleGranularityChange(nextGranularity: NoiseGranularity) {
     if (!isNoiseRangeAllowedForGranularity(selectedNoiseRange, nextGranularity)) {
@@ -382,7 +383,12 @@ function SensorPage() {
                       </>
                     )}
                   >
-                    <HourlyProfile measurements={profileMeasurements} />
+                    <HourlyProfile
+                      measurements={profileMeasurements}
+                      locationLabel={location.label}
+                      start={profileDateBounds.start}
+                      end={profileDateBounds.end}
+                    />
                   </SensorPanel>
                   <SensorPanel title={location.label} icon="location_on">
                     <SensorLocationMap location={location} />
@@ -415,6 +421,7 @@ function SensorPage() {
               >
                 <NoiseChart
                   active={location.active}
+                  locationLabel={location.label}
                   measurements={showCurrentNoiseData ? measurements : []}
                   chartData={showCurrentNoiseData ? chartData : prepareNoiseChartData([])}
                   granularity={granularity}
