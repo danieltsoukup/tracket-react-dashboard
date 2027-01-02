@@ -304,6 +304,7 @@ body {
 
 .hourly-profile-chart .modebar-container,
 .noise-chart .modebar-container {
+  top: 12px !important;
   right: 16px !important;
 }
 
