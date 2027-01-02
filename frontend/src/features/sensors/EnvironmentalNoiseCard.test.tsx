@@ -17,10 +17,10 @@ describe('EnvironmentalNoiseCard', () => {
     expect(markup).toMatch(/<h3 class="[^"]*\benvironmental-noise__limits-title\b[^"]*">How loud is too loud\?<\/h3>/)
   })
 
-  it('keeps facts and flip cards collapsed behind an accessible Learn more button', () => {
+  it('keeps facts and flip cards collapsed behind an accessible Show More button', () => {
     const markup = renderEnvironmentalNoiseCard()
 
-    expect(markup).toMatch(/<button[^>]*aria-expanded="false"[^>]*aria-controls="[^"]+"[^>]*>Learn more<\/button>/)
+    expect(markup).toMatch(/<button[^>]*aria-expanded="false"[^>]*aria-controls="[^"]+"[^>]*>Show More<\/button>/)
     expect(markup).toMatch(/class="environmental-noise__intro-box environmental-noise__box">[\s\S]*?<button class="noise-chart-toggle__option" type="button" aria-expanded="false"/)
     expect(markup).toMatch(/<div id="[^"]+" class="environmental-noise__details" hidden="">/)
   })
@@ -31,6 +31,12 @@ describe('EnvironmentalNoiseCard', () => {
     expect(markup).toContain('48,000')
     expect(markup).toContain('12,000')
     expect([...markup.matchAll(/class="noise-chart-fact"/g)]).toHaveLength(4)
+  })
+
+  it('keeps reference links outside the collapsed details section', () => {
+    const markup = renderEnvironmentalNoiseCard()
+
+    expect(markup).toMatch(/class="environmental-noise__details" hidden="">[\s\S]*?<\/div><\/div><div class="environmental-noise__references"/)
   })
 
   it('renders four collapsed, clickable health-impact cards with icons and summaries', () => {

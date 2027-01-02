@@ -32,7 +32,7 @@ export function EnvironmentalNoiseCard() {
                 aria-controls={detailsId}
                 onClick={() => setIsExpanded((expanded) => !expanded)}
               >
-                {isExpanded ? 'Collapse' : 'Learn more'}
+                {isExpanded ? 'Hide' : 'Show More'}
               </button>
             </div>
           </div>
@@ -72,20 +72,20 @@ export function EnvironmentalNoiseCard() {
               <EnvironmentalNoiseImpactCard key={impact.title} impact={impact} />
             ))}
           </div>
-          <div className="environmental-noise__references" aria-label="Environmental noise references">
-            {environmentalNoiseReferences.map((reference, index) => (
-              <a
-                className="noise-info-modal__reference"
-                key={reference.href}
-                href={reference.href}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <span className="material-symbols-outlined" aria-hidden="true">open_in_new</span>
-                {index + 1}. {reference.label}.
-              </a>
-            ))}
-          </div>
+        </div>
+        <div className="environmental-noise__references" aria-label="Environmental noise references">
+          {environmentalNoiseReferences.map((reference, index) => (
+            <a
+              className="noise-info-modal__reference"
+              key={reference.href}
+              href={reference.href}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+              {index + 1}. {reference.label}.
+            </a>
+          ))}
         </div>
       </div>
     </SensorPanel>

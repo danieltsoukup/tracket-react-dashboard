@@ -692,13 +692,14 @@ body {
 .environmental-noise__references {
   display: grid;
   gap: 8px;
-  margin: 0;
+  margin: 16px 0 0;
 }
 
 .environmental-noise__references a {
   display: flex;
   align-items: center;
   gap: 6px;
+  text-decoration: none;
 }
 
 .environmental-noise__references .material-symbols-outlined {
