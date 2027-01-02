@@ -709,6 +709,10 @@ body {
     --noise-chart-fact-gap: 16px;
   }
 
+  .environmental-noise__impact-card--flipped .environmental-noise__impact-card-back {
+    position: relative;
+    inset: auto;
+  }
 }
 
 @media (max-width: 600px) {
@@ -727,11 +731,6 @@ body {
 
   .environmental-noise__facts {
     margin: 32px 0;
-  }
-
-  .environmental-noise__impact-card--flipped .environmental-noise__impact-card-back {
-    position: relative;
-    inset: auto;
   }
 
   .noise-chart-fact {
