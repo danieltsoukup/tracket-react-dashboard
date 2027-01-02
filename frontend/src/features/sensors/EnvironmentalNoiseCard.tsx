@@ -19,7 +19,7 @@ export function EnvironmentalNoiseCard() {
             Environmental noise from roads, railways, aircraft and building sites can cause annoyance and sleep disturbance, and increase the risk of heart disease, hypertension, hearing impairment, tinnitus and cognitive impairment. Research also indicates possible effects on birth outcomes and mental health.
           </p>
           <div className="environmental-noise__limits environmental-noise__box">
-            <p>WHO outdoor noise health limits are:</p>
+            <p>How loud is too loud? The WHO sets the outdoor noise health limits as</p>
             <ul>
               <li>
                 <span className="material-symbols-outlined" aria-hidden="true">{dayNightIcons.day}</span>
