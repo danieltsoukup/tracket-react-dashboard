@@ -86,7 +86,7 @@ function EnvironmentalNoiseImpactCard({
     >
       <span className="environmental-noise__impact-card-inner">
         <span className="environmental-noise__impact-card-face environmental-noise__impact-card-front" aria-hidden={isFlipped}>
-          <span className="environmental-noise__impact-card-title">{impact.title}</span>
+          <span className="environmental-noise__impact-card-title noise-chart-fact__value">{impact.title}</span>
           <span className="environmental-noise__impact-card-icon material-symbols-outlined" aria-hidden="true">
             {impact.icon}
           </span>

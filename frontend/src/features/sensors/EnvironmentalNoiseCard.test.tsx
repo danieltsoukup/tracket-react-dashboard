@@ -46,6 +46,12 @@ describe('EnvironmentalNoiseCard', () => {
     expect(markup).toContain('Night-time noise at home can leave children tired, low in mood')
   })
 
+  it('styles health-impact titles like fact-card headings', () => {
+    const markup = renderEnvironmentalNoiseCard()
+
+    expect([...markup.matchAll(/class="environmental-noise__impact-card-title noise-chart-fact__value"/g)]).toHaveLength(4)
+  })
+
   it('renders each reference on its own link with an external-link icon', () => {
     const markup = renderEnvironmentalNoiseCard()
 
