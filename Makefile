@@ -1,4 +1,4 @@
-.PHONY: setup setup-env install build test dev vercel-install vercel-login
+.PHONY: setup setup-env install build test lint check dev vercel-install vercel-login
 
 APP_DIR ?= frontend
 
@@ -24,6 +24,11 @@ build:
 
 test:
 	cd $(APP_DIR) && npm test
+
+lint:
+	cd $(APP_DIR) && npm run lint
+
+check: test lint build
 
 dev:
 	cd $(APP_DIR) && npm run dev
