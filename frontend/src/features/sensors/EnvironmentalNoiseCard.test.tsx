@@ -1,0 +1,56 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { EnvironmentalNoiseCard } from './EnvironmentalNoiseCard.tsx'
+
+function renderEnvironmentalNoiseCard() {
+  return renderToStaticMarkup(createElement(EnvironmentalNoiseCard))
+}
+
+describe('EnvironmentalNoiseCard', () => {
+  it('renders the intro and WHO limits in two shaded boxes', () => {
+    const markup = renderEnvironmentalNoiseCard()
+
+    expect([...markup.matchAll(/class="[^"]*\benvironmental-noise__box\b[^"]*"/g)]).toHaveLength(2)
+    expect(markup).toContain('The WHO sets the outdoor noise health limits as')
+  })
+
+  it('renders the two new environmental noise facts', () => {
+    const markup = renderEnvironmentalNoiseCard()
+
+    expect(markup).toContain('48 000')
+    expect(markup).toContain('12 000')
+    expect([...markup.matchAll(/class="noise-chart-fact"/g)]).toHaveLength(4)
+  })
+
+  it('renders four collapsed, clickable health-impact cards with icons and summaries', () => {
+    const markup = renderEnvironmentalNoiseCard()
+
+    expect([...markup.matchAll(/class="environmental-noise__impact-card"/g)]).toHaveLength(4)
+    expect([...markup.matchAll(/aria-expanded="false"/g)]).toHaveLength(4)
+    expect(markup).toContain('Annoyance')
+    expect(markup).toContain('sentiment_dissatisfied')
+    expect(markup).toContain('Sleep disturbance')
+    expect(markup).toContain('bedtime')
+    expect(markup).toContain('Cardiovascular and metabolic effects')
+    expect(markup).toContain('ecg_heart')
+    expect(markup).toContain('Cognitive development in children')
+    expect(markup).toContain('psychology')
+    expect(markup).toContain('long-term exposure can increase the risk of heart disease')
+    expect(markup).toContain('Noise can fragment sleep and affect alertness, memory and health')
+    expect(markup).toContain('contribute to chronic disease and early death')
+    expect(markup).toContain('affect children&#x27;s reading, memory, behavior and school performance')
+    expect(markup).toContain('Responses also depend on context, situation and personal factors')
+    expect(markup).toContain('Restricted sleep can affect glucose and appetite regulation')
+    expect(markup).toContain('Noise-related sleep loss can further compound these effects')
+    expect(markup).toContain('Night-time noise at home can leave children tired, low in mood')
+  })
+
+  it('renders each reference on its own link with an external-link icon', () => {
+    const markup = renderEnvironmentalNoiseCard()
+
+    expect([...markup.matchAll(/class="noise-info-modal__reference"/g)]).toHaveLength(3)
+    expect([...markup.matchAll(/>open_in_new<\/span>/g)]).toHaveLength(3)
+    expect(markup).toContain('https://www.eea.europa.eu/en/analysis/publications/environmental-noise-in-europe')
+  })
+})
