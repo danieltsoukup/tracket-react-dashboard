@@ -8,12 +8,12 @@ export const environmentalNoiseFacts = [
     description: 'of more than 30,000 European survey participants reported noise problems near their home',
   },
   {
-    value: '55 dB',
-    description: 'WHO daytime outdoor health limit (07:00–23:00)',
+    value: '48 000',
+    description: 'new cases of ischaemic heart disease each year linked to environmental noise from road traffic, railways, aircraft and industry',
   },
   {
-    value: '40 dB',
-    description: 'WHO nighttime outdoor health limit (23:00–07:00)',
+    value: '12 000',
+    description: 'premature deaths each year linked to environmental noise from road traffic, railways, aircraft and industry',
   },
 ] as const
 
@@ -25,5 +25,9 @@ export const environmentalNoiseReferences = [
   {
     label: 'WHO guidance on environmental noise',
     href: 'https://www.who.int/tools/compendium-on-health-and-environment/environmental-noise',
+  },
+  {
+    label: 'Environmental noise in Europe',
+    href: 'https://www.eea.europa.eu/en/analysis/publications/environmental-noise-in-europe',
   },
 ] as const

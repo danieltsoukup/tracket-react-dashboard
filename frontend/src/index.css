@@ -147,6 +147,10 @@ body {
   border-radius: 25px;
 }
 
+.environmental-noise-card {
+  margin-top: 20px;
+}
+
 .sensor-panel__header {
   display: flex;
   align-items: center;
@@ -512,16 +516,59 @@ body {
   margin: 18px 24px 0 56px;
 }
 
-.environmental-noise__intro {
-  max-width: 800px;
-  margin: 0 24px 0 56px;
+.environmental-noise__overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.environmental-noise__box {
+  min-width: 0;
+  padding: 18px;
   color: rgb(var(--rgb-text));
-  line-height: 1.6;
+  background: rgb(var(--rgb-page-surface));
+  border-radius: 16px;
+}
+
+.environmental-noise__intro {
+  max-width: 820px;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  letter-spacing: -0.005em;
+}
+
+.environmental-noise__limits {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.environmental-noise__limits p {
+  margin: 0 0 12px;
+}
+
+.environmental-noise__limits ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.environmental-noise__limits li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.environmental-noise__limits li .material-symbols-outlined {
+  flex: 0 0 auto;
 }
 
 .environmental-noise__facts {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-bottom: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  margin: 18px 0 18px;
 }
 
 .environmental-noise__facts .noise-chart-fact {
@@ -529,10 +576,19 @@ body {
 }
 
 .environmental-noise__references {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.environmental-noise__references a {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  margin: 0 24px 0 56px;
+  align-items: center;
+  gap: 6px;
+}
+
+.environmental-noise__references .material-symbols-outlined {
+  font-size: 1rem;
 }
 
 .noise-chart-fact {
@@ -564,9 +620,6 @@ body {
     --noise-chart-fact-gap: 16px;
   }
 
-  .environmental-noise__facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 600px) {
@@ -575,6 +628,15 @@ body {
     --noise-chart-fact-gap: 14px;
     margin-left: 56px;
     width: auto;
+  }
+
+  .environmental-noise__overview,
+  .environmental-noise__facts {
+    grid-template-columns: 1fr;
+  }
+
+  .environmental-noise__facts {
+    margin: 18px 0;
   }
 
   .noise-chart-fact {

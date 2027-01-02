@@ -5,17 +5,17 @@ import {
 } from './environmentalNoise.ts'
 
 describe('environmental noise information', () => {
-  it('provides four facts for the environmental noise impact card', () => {
+  it('provides non-limit facts for the environmental noise impact card', () => {
     expect(environmentalNoiseFacts).toHaveLength(4)
     expect(environmentalNoiseFacts.map((fact) => fact.value)).toEqual([
       '1 million',
       '32%',
-      '55 dB',
-      '40 dB',
+      '48 000',
+      '12 000',
     ])
   })
 
-  it('links to the WHO night noise and environmental noise guidance', () => {
+  it('links to WHO and EEA environmental noise references', () => {
     expect(environmentalNoiseReferences).toEqual([
       {
         label: 'WHO night noise guidelines',
@@ -24,6 +24,10 @@ describe('environmental noise information', () => {
       {
         label: 'WHO guidance on environmental noise',
         href: 'https://www.who.int/tools/compendium-on-health-and-environment/environmental-noise',
+      },
+      {
+        label: 'Environmental noise in Europe',
+        href: 'https://www.eea.europa.eu/en/analysis/publications/environmental-noise-in-europe',
       },
     ])
   })

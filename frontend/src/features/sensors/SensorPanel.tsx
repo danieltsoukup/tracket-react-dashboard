@@ -7,13 +7,14 @@ type SensorPanelProps = {
   icon: 'show_chart' | 'location_on' | 'calendar_month' | 'last_page' | 'sensors' | 'sensors_off' | 'volume_up'
   children: ReactNode
   infoContent?: ReactNode
+  className?: string
 }
 
-export function SensorPanel({ title, icon, children, infoContent }: SensorPanelProps) {
+export function SensorPanel({ title, icon, children, infoContent, className = '' }: SensorPanelProps) {
   const [isInfoOpen, setIsInfoOpen] = useState(false)
 
   return (
-    <section className="sensor-panel" aria-label={title}>
+    <section className={`sensor-panel ${className}`.trim()} aria-label={title}>
       <div className="sensor-panel__header">
         <h2 className="sensor-panel__title">
           <span className="material-symbols-outlined" aria-hidden="true">{icon}</span>

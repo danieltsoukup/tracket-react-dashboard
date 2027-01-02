@@ -1,6 +1,6 @@
 import { SensorPanel } from './SensorPanel.tsx'
 import { NoiseFactCard } from './NoiseFactCard.tsx'
-import { WHOReference } from '../infoModal.tsx'
+import { dayNightIcons } from '../config.ts'
 import {
   environmentalNoiseFacts,
   environmentalNoiseReferences,
@@ -8,11 +8,30 @@ import {
 
 export function EnvironmentalNoiseCard() {
   return (
-    <SensorPanel title="Impacts of environmental noise" icon="volume_up">
+    <SensorPanel
+      title="Impacts of environmental noise"
+      icon="volume_up"
+      className="environmental-noise-card"
+    >
       <div className="environmental-noise">
-        <p className="environmental-noise__intro">
-          Environmental noise from roads, railways, aircraft and building sites can cause annoyance and sleep disturbance, and increase the risk of heart disease, hypertension, hearing impairment, tinnitus and cognitive impairment. Research also indicates possible effects on birth outcomes and mental health.
-        </p>
+        <div className="environmental-noise__overview">
+          <p className="environmental-noise__intro environmental-noise__box">
+            Environmental noise from roads, railways, aircraft and building sites can cause annoyance and sleep disturbance, and increase the risk of heart disease, hypertension, hearing impairment, tinnitus and cognitive impairment. Research also indicates possible effects on birth outcomes and mental health.
+          </p>
+          <div className="environmental-noise__limits environmental-noise__box">
+            <p>WHO outdoor noise health limits are:</p>
+            <ul>
+              <li>
+                <span className="material-symbols-outlined" aria-hidden="true">{dayNightIcons.day}</span>
+                <span><strong>07:00-23:00:</strong> keep below 55 dB</span>
+              </li>
+              <li>
+                <span className="material-symbols-outlined" aria-hidden="true">{dayNightIcons.night}</span>
+                <span><strong>23:00-07:00:</strong> keep below 40 dB</span>
+              </li>
+            </ul>
+          </div>
+        </div>
         <div className="noise-chart-facts environmental-noise__facts" aria-label="Environmental noise statistics">
           {environmentalNoiseFacts.map((fact) => (
             <NoiseFactCard
@@ -23,15 +42,18 @@ export function EnvironmentalNoiseCard() {
           ))}
         </div>
         <div className="environmental-noise__references" aria-label="Environmental noise references">
-          <WHOReference />
-          <a
-            className="noise-info-modal__reference"
-            href={environmentalNoiseReferences[1].href}
-            target="_blank"
-            rel="noreferrer"
-          >
-            2. {environmentalNoiseReferences[1].label}.
-          </a>
+          {environmentalNoiseReferences.map((reference, index) => (
+            <a
+              className="noise-info-modal__reference"
+              key={reference.href}
+              href={reference.href}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+              {index + 1}. {reference.label}.
+            </a>
+          ))}
         </div>
       </div>
     </SensorPanel>
