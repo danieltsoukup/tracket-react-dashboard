@@ -20,7 +20,7 @@ import { SensorPanel } from './SensorPanel.tsx'
 import { getNoiseRequestKey, shouldShowInitialSensorLoading } from './sensorPageLoading.ts'
 import { getSensorLocalDate, shiftSensorLocalDate, toSensorLocalTimestamp } from '../../utils/sensorLocalTime.ts'
 import { dayNightIcons } from '../config.ts'
-import { NoiseInfoDialog, WHOReference } from '../infoModal.tsx'
+import { NoiseInfoDialog, NoiseLimitsLink } from '../infoModal.tsx'
 import { isNoiseRangeAllowedForGranularity } from './noiseChartRange.ts'
 import { EnvironmentalNoiseCard } from './EnvironmentalNoiseCard.tsx'
 
@@ -380,7 +380,7 @@ function SensorPage() {
                           <li><span className="material-symbols-outlined" aria-hidden="true">{dayNightIcons.day}</span><span><strong>07:00-23:00:</strong> keep below 55 dB</span></li>
                           <li><span className="material-symbols-outlined" aria-hidden="true">{dayNightIcons.night}</span><span><strong>23:00-07:00:</strong> keep below 40 dB</span></li>
                         </ul>
-                        <WHOReference />
+                        <NoiseLimitsLink />
                       </>
                     )}
                   >
@@ -415,7 +415,7 @@ function SensorPage() {
                       <li><span className="material-symbols-outlined" aria-hidden="true">{dayNightIcons.night}</span><span><strong>23:00-07:00:</strong> keep below 40 dB</span></li>
                     </ul>
                     <p>
-                      <WHOReference />
+                      <NoiseLimitsLink />
                     </p>
                   </>
                 )}

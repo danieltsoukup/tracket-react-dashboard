@@ -12,6 +12,7 @@ describe('EnvironmentalNoiseCard', () => {
     const markup = renderEnvironmentalNoiseCard()
 
     expect([...markup.matchAll(/class="[^"]*\benvironmental-noise__box\b[^"]*"/g)]).toHaveLength(2)
+    expect(markup).toContain('id="environmental-noise-limits"')
     expect(markup).toContain('How loud is too loud?')
     expect(markup).toContain('The WHO sets the outdoor noise health limits as')
     expect(markup).toMatch(/<h3 class="[^"]*\benvironmental-noise__limits-title\b[^"]*">How loud is too loud\?<\/h3>/)

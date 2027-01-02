@@ -14,6 +14,10 @@ export function WHOReference() {
   )
 }
 
+export function NoiseLimitsLink() {
+  return <a href="#environmental-noise-limits">Learn more</a>
+}
+
 type NoiseInfoDialogProps = {
   isOpen: boolean
   onClose: () => void
@@ -47,6 +51,11 @@ export function NoiseInfoDialog({ isOpen, onClose, title, content }: NoiseInfoDi
       onCancel={onClose}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
+          onClose()
+          return
+        }
+
+        if (event.target instanceof Element && event.target.closest('a[href^="#"]')) {
           onClose()
         }
       }}

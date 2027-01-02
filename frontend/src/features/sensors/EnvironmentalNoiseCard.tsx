@@ -36,7 +36,7 @@ export function EnvironmentalNoiseCard() {
               </button>
             </div>
           </div>
-          <div className="environmental-noise__limits environmental-noise__box">
+          <div id="environmental-noise-limits" className="environmental-noise__limits environmental-noise__box">
             <h3 className="environmental-noise__limits-title environmental-noise__impact-card-title noise-chart-fact__value">
               How loud is too loud?
             </h3>
