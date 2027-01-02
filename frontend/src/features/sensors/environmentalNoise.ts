@@ -21,22 +21,22 @@ export const environmentalNoiseImpacts = [
   {
     title: 'Annoyance',
     icon: 'sentiment_dissatisfied',
-    description: 'It is one of the most prevalent responses to noise, and it is described as a stress reaction that encompasses a wide range of negative feelings, including disturbance, dissatisfaction, distress, displeasure, irritation and nuisance. The individual response to noise depends not only on exposure levels but also on contextual, situational and personal factors. It can initiate physiological stress reactions that, if long-term, could trigger the development of cardiovascular disease.',
+    description: 'Annoyance is one of the most common reactions to noise. It is a stress response that can include disturbance, dissatisfaction, distress, displeasure, irritation and nuisance. Responses also depend on context, situation and personal factors; long-term exposure can increase the risk of heart disease.',
   },
   {
     title: 'Sleep disturbance',
     icon: 'bedtime',
-    description: 'Sleep serves to facilitate vital functions in our body. Noise fragments sleep, reduces sleep continuity and reduces the total amount of sleep time, which can have impacts on alertness, performance at work and quality of life. Sleep restriction causes, among other things, changes in glucose metabolism and appetite regulation, impaired memory consolidation and a dysfunction in blood vessels. Long-term sleep disturbance can also lead to cardiovascular health issues.',
+    description: 'Sleep supports many important functions in the body. Noise can fragment sleep and affect alertness, memory and health by reducing sleep continuity and total sleep time. Restricted sleep can affect glucose and appetite regulation, disrupt memory consolidation and impair blood vessel function. Noise-related sleep loss can further compound these effects and may contribute to cardiovascular problems.',
   },
   {
     title: 'Cardiovascular and metabolic effects',
     icon: 'ecg_heart',
-    description: 'Noise is an important risk factor for chronic diseases. Noise exposure activates stress reactions in the body, leading to increases in blood pressure, a changing heart rate and a release of stress hormones. In addition, the cardiovascular and metabolic effects related to noise exposure may also be a consequence of a reduction in sleep quality, caused by noise exposure during the night, among other additional or interrelated mechanisms. These chronic effects can lead to premature mortality.',
+    description: 'Noise is a significant risk factor for chronic disease. It activates stress responses that can raise blood pressure, change heart rate and increase stress hormones. Noise at night can also reduce sleep quality, which may contribute to cardiovascular and metabolic effects through additional, interconnected pathways. Over time, these effects can contribute to chronic disease and early death.',
   },
   {
     title: 'Cognitive development in children',
     icon: 'psychology',
-    description: "Noise in classrooms affects children in many ways, including lowering their motivation, reducing speech intelligibility, listening comprehension and concentration, producing annoyance and disturbance, and increasing restlessness. As a result, children exposed to noise at school may experience poorer reading ability, memory and performance. Cognitive impairment could also be linked to noise exposure at home during night-time hours, which can cause low mood, fatigue and impaired task performance the next day. Noise at home may also be linked to hyperactivity and inattention problems, which can cause lower academic performance.",
+    description: "Noise in classrooms can lower motivation and concentration, reduce speech understanding and listening comprehension, and cause annoyance and restlessness. It can affect children's reading, memory, behavior and school performance. Night-time noise at home can leave children tired, low in mood and less able to perform tasks the next day.",
   },
 ] as const
 
