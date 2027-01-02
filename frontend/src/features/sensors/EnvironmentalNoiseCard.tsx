@@ -9,6 +9,9 @@ import {
 } from './environmentalNoise.ts'
 
 export function EnvironmentalNoiseCard() {
+  const [isExpanded, setIsExpanded] = useState(false)
+  const detailsId = useId()
+
   return (
     <SensorPanel
       title="Environmental noise and your health"
@@ -17,9 +20,22 @@ export function EnvironmentalNoiseCard() {
     >
       <div className="environmental-noise">
         <div className="environmental-noise__overview">
-          <p className="environmental-noise__intro environmental-noise__box">
-            Environmental noise from roads, railways, aircraft and building sites can cause annoyance and sleep disturbance, and increase the risk of heart disease, hypertension, hearing impairment, tinnitus and cognitive impairment. Research also indicates possible effects on birth outcomes and mental health.
-          </p>
+          <div className="environmental-noise__intro-box environmental-noise__box">
+            <p className="environmental-noise__intro">
+              Environmental noise from roads, railways, aircraft and building sites can cause annoyance and sleep disturbance, and increase the risk of heart disease, hypertension, hearing impairment, tinnitus and cognitive impairment. Research also indicates possible effects on birth outcomes and mental health.
+            </p>
+            <div className="noise-chart-toggle environmental-noise__toggle">
+              <button
+                className={`noise-chart-toggle__option${isExpanded ? ' noise-chart-toggle__option--active' : ''}`}
+                type="button"
+                aria-expanded={isExpanded}
+                aria-controls={detailsId}
+                onClick={() => setIsExpanded((expanded) => !expanded)}
+              >
+                {isExpanded ? 'Collapse' : 'Learn more'}
+              </button>
+            </div>
+          </div>
           <div className="environmental-noise__limits environmental-noise__box">
             <h3 className="environmental-noise__limits-title environmental-noise__impact-card-title noise-chart-fact__value">
               How loud is too loud?
@@ -37,33 +53,39 @@ export function EnvironmentalNoiseCard() {
             </ul>
           </div>
         </div>
-        <div className="noise-chart-facts environmental-noise__facts" aria-label="Environmental noise statistics">
-          {environmentalNoiseFacts.map((fact) => (
-            <NoiseFactCard
-              key={fact.value}
-              value={fact.value}
-              description={fact.description}
-            />
-          ))}
-        </div>
-        <div className="environmental-noise__impacts" aria-label="Health effects of noise">
-          {environmentalNoiseImpacts.map((impact) => (
-            <EnvironmentalNoiseImpactCard key={impact.title} impact={impact} />
-          ))}
-        </div>
-        <div className="environmental-noise__references" aria-label="Environmental noise references">
-          {environmentalNoiseReferences.map((reference, index) => (
-            <a
-              className="noise-info-modal__reference"
-              key={reference.href}
-              href={reference.href}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <span className="material-symbols-outlined" aria-hidden="true">open_in_new</span>
-              {index + 1}. {reference.label}.
-            </a>
-          ))}
+        <div
+          id={detailsId}
+          className="environmental-noise__details"
+          hidden={!isExpanded}
+        >
+          <div className="noise-chart-facts environmental-noise__facts" aria-label="Environmental noise statistics">
+            {environmentalNoiseFacts.map((fact) => (
+              <NoiseFactCard
+                key={fact.value}
+                value={fact.value}
+                description={fact.description}
+              />
+            ))}
+          </div>
+          <div className="environmental-noise__impacts" aria-label="Health effects of noise">
+            {environmentalNoiseImpacts.map((impact) => (
+              <EnvironmentalNoiseImpactCard key={impact.title} impact={impact} />
+            ))}
+          </div>
+          <div className="environmental-noise__references" aria-label="Environmental noise references">
+            {environmentalNoiseReferences.map((reference, index) => (
+              <a
+                className="noise-info-modal__reference"
+                key={reference.href}
+                href={reference.href}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                {index + 1}. {reference.label}.
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </SensorPanel>

@@ -526,6 +526,22 @@ body {
   gap: 16px;
 }
 
+.environmental-noise__intro-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.environmental-noise__toggle {
+  align-self: flex-end;
+  margin-top: 12px;
+  padding: 2px;
+}
+
+.environmental-noise__toggle .noise-chart-toggle__option {
+  padding: 5px 9px;
+  font-size: 0.75rem;
+}
+
 .environmental-noise__box {
   min-width: 0;
   padding: 18px;

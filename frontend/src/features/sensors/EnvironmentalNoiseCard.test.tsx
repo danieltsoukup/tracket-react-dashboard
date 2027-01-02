@@ -17,6 +17,14 @@ describe('EnvironmentalNoiseCard', () => {
     expect(markup).toMatch(/<h3 class="[^"]*\benvironmental-noise__limits-title\b[^"]*">How loud is too loud\?<\/h3>/)
   })
 
+  it('keeps facts and flip cards collapsed behind an accessible Learn more button', () => {
+    const markup = renderEnvironmentalNoiseCard()
+
+    expect(markup).toMatch(/<button[^>]*aria-expanded="false"[^>]*aria-controls="[^"]+"[^>]*>Learn more<\/button>/)
+    expect(markup).toMatch(/class="environmental-noise__intro-box environmental-noise__box">[\s\S]*?<button class="noise-chart-toggle__option" type="button" aria-expanded="false"/)
+    expect(markup).toMatch(/<div id="[^"]+" class="environmental-noise__details" hidden="">/)
+  })
+
   it('renders the two new environmental noise facts', () => {
     const markup = renderEnvironmentalNoiseCard()
 
@@ -28,8 +36,7 @@ describe('EnvironmentalNoiseCard', () => {
   it('renders four collapsed, clickable health-impact cards with icons and summaries', () => {
     const markup = renderEnvironmentalNoiseCard()
 
-    expect([...markup.matchAll(/class="environmental-noise__impact-card"/g)]).toHaveLength(4)
-    expect([...markup.matchAll(/aria-expanded="false"/g)]).toHaveLength(4)
+    expect([...markup.matchAll(/class="environmental-noise__impact-card"[^>]*aria-expanded="false"/g)]).toHaveLength(4)
     expect(markup).toContain('Annoyance')
     expect(markup).toContain('sentiment_dissatisfied')
     expect(markup).toContain('Sleep disturbance')
