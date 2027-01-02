@@ -13,6 +13,7 @@ import {
   createHourlyProfilePlot,
   hourlyProfileHoverGuideShapeIndex,
 } from './hourlyProfileChart.ts'
+import { downloadOnlyPlotlyConfig } from './plotlyChartConfig.ts'
 import { dayNightIcons } from '../config.ts'
 import { getTimeOfDayIcon, isPointerOutsideChart } from './chartTooltip.ts'
 import type { TimeOfDayIcon } from './chartTooltip.ts'
@@ -186,11 +187,7 @@ export function HourlyProfile({ measurements }: HourlyProfileProps) {
     chart.addEventListener('mouseleave', handlePointerLeave)
     document.addEventListener('pointerdown', handleOutsidePointerDown)
 
-    void Plotly.newPlot(chart, plot.data, plot.layout, {
-      responsive: true,
-      displayModeBar: false,
-      displaylogo: false,
-    }).then((plotElement) => {
+    void Plotly.newPlot(chart, plot.data, plot.layout, downloadOnlyPlotlyConfig).then((plotElement) => {
       if (disposed || generation !== plotGenerationRef.current) {
         return
       }

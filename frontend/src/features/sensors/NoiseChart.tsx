@@ -22,6 +22,7 @@ import {
 } from '../locations/locations.config.ts'
 import { formatSensorTimestamp } from '../../utils/sensorLocalTime.ts'
 import { chartColors, chartFont } from '../config.ts'
+import { downloadOnlyPlotlyConfig } from './plotlyChartConfig.ts'
 import { getTimeOfDayIcon, isPointerOutsideChart } from './chartTooltip.ts'
 import type { ChartTooltip } from './chartTooltip.ts'
 
@@ -461,7 +462,7 @@ export function NoiseChart({
       })
     }
 
-    void Plotly.newPlot(chart, traces, layout, { responsive: true, displayModeBar: false, displaylogo: false }).then(() => {
+    void Plotly.newPlot(chart, traces, layout, downloadOnlyPlotlyConfig).then(() => {
       plot.on('plotly_hover', handleHover)
       plot.on('plotly_click', handleClick)
       plot.on('plotly_unhover', handleUnhover)
